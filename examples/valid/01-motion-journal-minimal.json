@@ -12,7 +12,7 @@
     {
       "at": "0",
       "id": "in-1",
-      "kind": "example_method",
+      "kind": "submit",
       "outcome": {
         "raised": null
       },
@@ -28,7 +28,7 @@
     {
       "at": "1500000",
       "id": "in-2",
-      "kind": "example_method",
+      "kind": "submit",
       "outcome": {
         "raised": {
           "source": "motion",
@@ -67,6 +67,13 @@
   ],
   "record_id": "example-motion-s1-001",
   "record_version": "1.0.0",
+  "replay_context": {
+    "kind": "backend_description",
+    "payload": {
+      "description": "example-only placeholder for the source-owned backend description"
+    },
+    "source": "motion"
+  },
   "seeds": [
     {
       "algorithm": "NONE",
