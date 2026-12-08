@@ -1,0 +1,368 @@
+{
+  "$defs": {
+    "artifact_ref": {
+      "additionalProperties": false,
+      "properties": {
+        "media_type": {
+          "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*/[a-z0-9][a-z0-9!#$&^_.+-]*$",
+          "type": "string"
+        },
+        "relative_path": {
+          "maxLength": 512,
+          "pattern": "^(?!/)(?!.*(^|/)\\.{1,2}(/|$))(?!.*[\\\\:])[^\\u0000-\\u001f]+$",
+          "type": "string"
+        },
+        "role": {
+          "pattern": "^[a-z][a-z0-9_.-]{0,63}$",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "relative_path",
+        "sha256",
+        "media_type"
+      ],
+      "type": "object"
+    },
+    "input": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "pattern": "^(0|[1-9][0-9]{0,18}|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|18446744073709550[0-9]{3}|18446744073709551[0-5][0-9]{2}|1844674407370955160[0-9]{1}|1844674407370955161[0-4]|18446744073709551615)$",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        "kind": {
+          "pattern": "^[a-z][a-z0-9_.-]{0,63}$",
+          "type": "string"
+        },
+        "outcome": {
+          "additionalProperties": false,
+          "properties": {
+            "raised": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/raised"
+                }
+              ]
+            }
+          },
+          "required": [
+            "raised"
+          ],
+          "type": "object"
+        },
+        "payload": {
+          "type": "object"
+        },
+        "sequence": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "source": {
+          "pattern": "^[a-z][a-z0-9_.-]{0,63}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "sequence",
+        "at",
+        "source",
+        "kind",
+        "payload",
+        "outcome"
+      ],
+      "type": "object"
+    },
+    "output": {
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "not": {
+            "required": [
+              "digest"
+            ]
+          },
+          "required": [
+            "payload"
+          ]
+        },
+        {
+          "not": {
+            "required": [
+              "payload"
+            ]
+          },
+          "required": [
+            "digest"
+          ]
+        }
+      ],
+      "properties": {
+        "at": {
+          "pattern": "^(0|[1-9][0-9]{0,18}|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|18446744073709550[0-9]{3}|18446744073709551[0-5][0-9]{2}|1844674407370955160[0-9]{1}|1844674407370955161[0-4]|18446744073709551615)$",
+          "type": "string"
+        },
+        "caused_by": {
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "compare": {
+          "type": "boolean"
+        },
+        "digest": {
+          "additionalProperties": false,
+          "properties": {
+            "algorithm": {
+              "const": "sha256"
+            },
+            "value": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "algorithm",
+            "value"
+          ],
+          "type": "object"
+        },
+        "id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        "kind": {
+          "pattern": "^[a-z][a-z0-9_.-]{0,63}$",
+          "type": "string"
+        },
+        "payload": {
+          "type": "object"
+        },
+        "sequence": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "source": {
+          "pattern": "^[a-z][a-z0-9_.-]{0,63}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "sequence",
+        "at",
+        "source",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "raised": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "pattern": "^[a-z][a-z0-9_.-]{0,63}$",
+          "type": "string"
+        },
+        "type": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "type"
+      ],
+      "type": "object"
+    },
+    "seed": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "else": {
+            "required": [
+              "seed"
+            ]
+          },
+          "if": {
+            "properties": {
+              "algorithm": {
+                "const": "NONE"
+              }
+            },
+            "required": [
+              "algorithm"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "seed"
+                  ]
+                },
+                {
+                  "required": [
+                    "effective_seed"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "effective_seed"
+            ]
+          },
+          "then": {
+            "required": [
+              "seed"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "algorithm": {
+          "enum": [
+            "SPLITMIX64",
+            "XORSHIFT64STAR",
+            "NONE"
+          ]
+        },
+        "algorithm_version": {
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        },
+        "effective_seed": {
+          "pattern": "^(0|[1-9][0-9]{0,18}|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|18446744073709550[0-9]{3}|18446744073709551[0-5][0-9]{2}|1844674407370955160[0-9]{1}|1844674407370955161[0-4]|18446744073709551615)$",
+          "type": "string"
+        },
+        "seed": {
+          "pattern": "^(0|[1-9][0-9]{0,18}|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|18446744073709550[0-9]{3}|18446744073709551[0-5][0-9]{2}|1844674407370955160[0-9]{1}|1844674407370955161[0-4]|18446744073709551615)$",
+          "type": "string"
+        },
+        "stream_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stream_id",
+        "algorithm",
+        "algorithm_version"
+      ],
+      "type": "object"
+    },
+    "u64": {
+      "pattern": "^(0|[1-9][0-9]{0,18}|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|18446744073709550[0-9]{3}|18446744073709551[0-5][0-9]{2}|1844674407370955160[0-9]{1}|1844674407370955161[0-4]|18446744073709551615)$",
+      "type": "string"
+    }
+  },
+  "$id": "https://github.com/KritvaOS/kritva-sim/contract/scenario-record.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Draft contract (KOS-SIM-002, PROPOSED). Simulation only. Structural checks only: contiguous sequences, non-decreasing times, unique ids, duplicate JSON keys and the Motion float-ms conversion are checked by the rules in SCENARIO_RECORD_CONTRACT.md, not by this schema.",
+  "properties": {
+    "artifact_refs": {
+      "items": {
+        "$ref": "#/$defs/artifact_ref"
+      },
+      "type": "array"
+    },
+    "evidence": {
+      "const": "SIMULATION_ONLY"
+    },
+    "inputs": {
+      "items": {
+        "$ref": "#/$defs/input"
+      },
+      "type": "array"
+    },
+    "labels": {
+      "items": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._:-]{0,63}$",
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "outputs": {
+      "items": {
+        "$ref": "#/$defs/output"
+      },
+      "type": "array"
+    },
+    "record_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "type": "string"
+    },
+    "record_version": {
+      "pattern": "^1\\.0\\.(0|[1-9][0-9]*)$",
+      "type": "string"
+    },
+    "seeds": {
+      "items": {
+        "$ref": "#/$defs/seed"
+      },
+      "type": "array"
+    },
+    "timebase": {
+      "additionalProperties": false,
+      "properties": {
+        "clock_domain": {
+          "enum": [
+            "MONOTONIC",
+            "VIRTUAL_MONOTONIC",
+            "DECLARED_UTC"
+          ]
+        },
+        "clock_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        "unit": {
+          "const": "ns"
+        }
+      },
+      "required": [
+        "clock_domain",
+        "clock_id",
+        "unit"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "record_version",
+    "record_id",
+    "evidence",
+    "timebase",
+    "seeds",
+    "inputs",
+    "outputs",
+    "artifact_refs",
+    "labels"
+  ],
+  "title": "Kritva SIM scenario and replay record, version 1.0.x",
+  "type": "object"
+}

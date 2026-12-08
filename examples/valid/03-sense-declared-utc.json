@@ -1,0 +1,36 @@
+{
+  "artifact_refs": [],
+  "evidence": "SIMULATION_ONLY",
+  "inputs": [],
+  "labels": [
+    "sense",
+    "frames"
+  ],
+  "outputs": [
+    {
+      "at": "1796700000000000000",
+      "id": "out-1",
+      "kind": "frame",
+      "payload": {
+        "fault_code": "EXAMPLE_SOURCE_CODE"
+      },
+      "sequence": 1,
+      "source": "sense"
+    }
+  ],
+  "record_id": "example-sense-splitmix",
+  "record_version": "1.0.0",
+  "seeds": [
+    {
+      "algorithm": "SPLITMIX64",
+      "algorithm_version": "as-inventoried",
+      "seed": "18446744073709551615",
+      "stream_id": "sense-gen"
+    }
+  ],
+  "timebase": {
+    "clock_domain": "DECLARED_UTC",
+    "clock_id": "sense-declared-utc",
+    "unit": "ns"
+  }
+}

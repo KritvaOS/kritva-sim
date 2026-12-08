@@ -1,0 +1,107 @@
+# SIM scenario and replay record contract (version 1.0.x, DRAFT)
+
+**Task:** KOS-SIM-002 (PROPOSED; not accepted; acceptance is the Owner's). **Decision basis:** D-206 (SIM owns the artifact interface and one portable scenario and replay record that reuses Motion input-journal semantics; no simulator is built first). **Evidence:** every record is simulation only. This contract is documentation and a JSON Schema. It contains no simulator, no runtime code, no validator (executable checks belong to KOS-SIM-004, which is not approved) and no claim about physical behaviour.
+
+Machine-readable form: `scenario-record.schema.json` (JSON Schema 2020-12). Examples: `../examples/valid/`, `../examples/invalid/` (rejected by the schema) and `../examples/invalid-rule/` (accepted by the schema, rejected by the rules in section 8).
+
+## 1. What a record is
+
+One record is one JSON document that captures a simulation scenario so that another party can replay it or compare against it: the declared time base, the random seeds, the ordered inputs with their outcomes, the observed outputs, and references to supporting files. SIM owns this format. Motion, Sense and Community keep their own implementations and their own fault vocabularies (KOS-SIM-001 inventory, sections 5 and 6).
+
+## 2. Serialization
+
+- UTF-8 JSON, one document, no byte order mark.
+- Canonical form is RFC 8785 (JSON Canonicalization Scheme). A record's digest, where one is needed, is the SHA-256 of its canonical form.
+- Duplicate object keys, `NaN`, `Infinity` and `-Infinity` are rejected. (The schema cannot see duplicate keys; the parser must.)
+- Unknown fields are rejected everywhere (`additionalProperties: false`), as in the Sense contracts.
+- Integers that can exceed 2^53-1 (timestamps, seeds) are decimal strings, see 3 and 5. Producers should also avoid such numbers inside `payload`.
+
+## 3. Version and identity
+
+- `record_version`: `MAJOR.MINOR.PATCH`. This schema file accepts `1.0.x` only.
+- `record_id`: 1 to 128 characters from `A-Z a-z 0-9 . _ -`, starting alphanumeric. It identifies the record within the producer's namespace; global uniqueness is not claimed.
+- `evidence`: required, the constant `SIMULATION_ONLY`. Nothing else, including an entry in `labels`, can stand in for it (DEP-004).
+
+## 4. Time base
+
+One time base per record: `{clock_domain, clock_id, unit}`.
+
+- `unit` is always `ns`. Every `at` is a decimal string of an unsigned 64-bit integer: `0` to `18446744073709551615`, no sign, no leading zeros, no fraction.
+- `clock_domain` is one of `MONOTONIC` (a real monotonic reading, as Motion's injected clock and Sense's monotonic option), `VIRTUAL_MONOTONIC` (a simulator-advanced virtual clock, as Community's `now_ns`) or `DECLARED_UTC` (a UTC reading, as Sense's utc option).
+- `clock_id` names the clock instance. Two clocks are comparable only when both `clock_domain` and `clock_id` are equal and the producer says they share an origin. SIM never converts one domain to another and never compares across them. A mapping between clocks, if one is ever needed, must be an external, declared artifact and is outside this version.
+- A record has exactly one time base, so mixing sources on incompatible clocks in one record is not expressible. Use separate records.
+
+### Motion float milliseconds
+
+Motion carries a finite, non-decreasing floating-point `now_ms`. To place such a value in a record:
+
+1. Take the shortest decimal string that round-trips the IEEE-754 double (Python `repr`, ECMAScript `Number#toString`, expanded to plain decimal).
+2. Multiply that decimal by 1,000,000 exactly, in decimal arithmetic.
+3. The value converts only if the result is a whole number in `0 .. 2^64-1`. Otherwise the input is not representable and the record must not be produced. No rounding, truncation or clamping, ever.
+
+Examples: `0` -> `"0"`, `1.5` -> `"1500000"`, `0.1` -> `"100000"`, `1e-7` (0.1 ns) is rejected, `-1` is rejected. The original `now_ms` stays in `payload` unchanged. The rule is a subset: Motion traces that use sub-nanosecond milliseconds cannot be carried, and this is stated rather than hidden.
+
+## 5. Seeds
+
+`seeds` is a list of `{stream_id, algorithm, algorithm_version, seed?, effective_seed?}`. `stream_id` values are unique.
+
+- `algorithm`: `SPLITMIX64` (Sense), `XORSHIFT64STAR` (Community) or `NONE` (Motion has no random stream). The algorithms are not interchangeable and no mapping between them is defined.
+- `seed` is the supplied seed as a decimal uint64 string, stored exactly as given. It is required unless `algorithm` is `NONE`, and forbidden for `NONE`.
+- `effective_seed` is optional derived metadata for an algorithm-defined normalization (for example Community's seed 0 behaving as 1). It never replaces `seed` and is only allowed with `seed`.
+- `algorithm_version` is a non-empty string naming the exact definition in use. This draft does not enumerate versions; KOS-SIM-003 decides how they are pinned.
+
+## 6. Inputs, outcomes and outputs
+
+**Inputs** (`inputs`, ordered): `{id, sequence, at, source, kind, payload, outcome}`.
+
+- `sequence` runs 1..n with no gaps. `at` is non-decreasing. `id` is unique across inputs.
+- `source` and `kind` are lower-case identifiers (`[a-z][a-z0-9_.-]{0,63}`) naming the originating workstream and the operation. SIM does not define a closed list.
+- `payload` is an inline JSON object. SIM does not interpret it.
+- `outcome.raised` is `null` when the input completed, or `{source, type}` when it raised. `type` is opaque, source-specific text. It has no meaning beyond its `source`, and exception class names are not universal.
+
+**Replay.** Replay is defined by Motion's journal, not by SIM: apply the inputs in order to a fresh system; an input that raised when recorded must raise the same `type` again, and an input that did not raise must not. SIM defines no replay algorithm and no new comparison rule; a consumer that cannot reproduce an outcome reports a mismatch in its own terms.
+
+**Outputs** (`outputs`, ordered): `{id, sequence, at, source, kind, payload | digest, caused_by?, compare?}`.
+
+- Same `sequence`, `at`, `id`, `source`, `kind` rules as inputs.
+- Exactly one of `payload` (inline object) or `digest` (`{algorithm: "sha256", value}`). A digest identifies the canonical (RFC 8785) form of the output value the producer would otherwise have inlined, or the raw bytes if the output is binary; the producer states which in `kind`.
+- `caused_by` is an optional list of input `id`s that must exist. Sequence numbers alone do not establish causality.
+- Outputs are observations. They take part in replay comparison only when `compare` is `true`; the default is `false`. Motion's journal compares no outputs, so `compare` is a SIM addition used only by consumers that choose to.
+
+## 7. Artifact references and labels
+
+`artifact_refs`: `[{role, relative_path, sha256, media_type}]`. `relative_path` is a forward-slash path relative to the record's own location. It must not be absolute, contain `..` or `.` segments, contain a backslash, a colon or control characters, or be a URL. `sha256` is the digest of the referenced file's raw bytes as stored. The record never embeds artifact bytes.
+
+`labels` is a unique list of short free-form strings. They are never evidence and cannot override or replace `evidence`.
+
+## 8. Rules the schema cannot express
+
+A conforming consumer must also check, and the `invalid-rule` examples show each: input `sequence` and output `sequence` are 1..n without gaps; `at` is non-decreasing within each list; `id`s are unique within their list; every `caused_by` id names an input; `stream_id`s are unique; no duplicate JSON keys; a `NONE` seed stream carries no seed. Executable checks for these belong to KOS-SIM-004, which is not approved.
+
+## 9. Compatibility
+
+- Same major: changes are additive only (new optional fields, new enum values). A new minor revises the schema file.
+- A consumer rejects a record whose major differs from the major it implements.
+- Because unknown fields are rejected, a consumer built for `1.m` rejects a `1.n` record with `n > m` that uses fields it does not know. Producers should emit the lowest minor that carries their data. A consumer built for `1.m` accepts any record at or below `1.m`.
+- Source fault codes are never remapped. Sense codes, Motion backend codes and Community errors travel inside `payload` or `outcome.raised` with their `source`; SIM defines no common fault vocabulary.
+
+## 10. AC6: comparison with the inventoried Motion journal
+
+Reference: KOS-SIM-001 inventory, section 2 (`stores/journal.py` of kritva-motion at the pinned commit): entries `{sequence, method, args, kwargs, raised}`, 20 input methods, `replay` raising `ReplayMismatch` when raising behaviour differs, in-memory Python only, no serialization.
+
+| Motion journal | Record | Note |
+|---|---|---|
+| ordered entries, applied in order | `inputs`, ordered | same order semantics |
+| `sequence` | `sequence` | 1..n |
+| `method` (one of 20 `INPUT_METHODS`) | `kind` with `source: "motion"` | the method list stays Motion's; SIM does not enumerate it |
+| `args`, `kwargs` | `payload` (`{"args": [...], "kwargs": {...}}`) | original values kept as JSON; Python objects that are not JSON are not portable and the producer must encode them |
+| monotonic reading each input carried | `at` | converted by the section 4 rule; unrepresentable readings are rejected |
+| `raised` (exception type or none) | `outcome.raised` (`null` or `{source, type}`) | the same-type-or-none comparison is Motion's, reused unchanged |
+| `ReplayMismatch` | none | consumer behaviour, not data |
+| no durability, no serialization, reads no clock | portable JSON, no clock reads | this is the gap the record fills |
+
+Where this table relies on the inventory rather than on the Motion source, it inherits the inventory's limits: KOS-SIM-001 read Motion at its pin but ran no tests. This contract introduces no replay semantics beyond the table. Points that are SIM additions and not Motion semantics are listed so reviewers can reject them: `compare`, `caused_by`, `id`, the time base object, and the artifact and seed sections.
+
+## 11. Out of scope
+
+No simulator, backend, physics engine or SDK adapter; no validator or fixtures runner (KOS-SIM-004); no baseline or weights (KOS-SIM-003 is not approved); no SW-DEMO mapping; no physical validation or safety claim.
