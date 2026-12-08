@@ -1,0 +1,89 @@
+{
+  "artifact_refs": [
+    {
+      "media_type": "application/json",
+      "relative_path": "scripts/s1-basic.json",
+      "role": "scenario_script",
+      "sha256": "e9051cc773aadaf51435c43574ae8d039a0d1d4ff3ffd938d1cc39f82b29ac70"
+    }
+  ],
+  "evidence": "SIMULATION_ONLY",
+  "inputs": [
+    {
+      "at": "0",
+      "id": "in-1",
+      "kind": "submit",
+      "outcome": {
+        "raised": null
+      },
+      "payload": {
+        "args": [],
+        "kwargs": {
+          "now_ms": 0
+        }
+      },
+      "sequence": 1,
+      "source": "motion"
+    },
+    {
+      "at": "1500000",
+      "id": "in-2",
+      "kind": "submit",
+      "outcome": {
+        "raised": {
+          "source": "motion",
+          "type": "ClockError"
+        }
+      },
+      "payload": {
+        "args": [],
+        "kwargs": {
+          "now_ms": 1.5
+        }
+      },
+      "sequence": 2,
+      "source": "motion"
+    }
+  ],
+  "labels": [
+    "example"
+  ],
+  "outputs": [
+    {
+      "at": "0",
+      "caused_by": [
+        "in-1"
+      ],
+      "compare": false,
+      "id": "out-1",
+      "kind": "report",
+      "payload": {
+        "report": "EXECUTION_STARTED",
+        "simulated": true
+      },
+      "sequence": 1,
+      "source": "motion"
+    }
+  ],
+  "record_id": "rec-motion-001",
+  "record_version": "1.0.0",
+  "replay_context": {
+    "kind": "backend_description",
+    "payload": {
+      "description": "example-only placeholder for the source-owned backend description"
+    },
+    "source": "motion"
+  },
+  "seeds": [
+    {
+      "algorithm": "NONE",
+      "algorithm_version": "none",
+      "stream_id": "motion"
+    }
+  ],
+  "timebase": {
+    "clock_domain": "MONOTONIC",
+    "clock_id": "motion-injected-clock",
+    "unit": "ns"
+  }
+}

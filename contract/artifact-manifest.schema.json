@@ -1,0 +1,164 @@
+{
+  "$id": "https://github.com/KritvaOS/kritva-sim/contract/artifact-manifest.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Draft contract (KOS-SIM-003). Simulation only. Structural checks only: digests, sizes, path resolution, closed-world inventory, uniqueness and record cross-checks are rules in ARTIFACT_INTERFACE_CONTRACT.md, not schema checks.",
+  "properties": {
+    "artifact_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "type": "string"
+    },
+    "artifact_version": {
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+      "type": "string"
+    },
+    "contract_versions": {
+      "additionalProperties": false,
+      "properties": {
+        "scenario_record": {
+          "pattern": "^1\\.0\\.(0|[1-9][0-9]*)$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scenario_record"
+      ],
+      "type": "object"
+    },
+    "evidence": {
+      "const": "SIMULATION_ONLY"
+    },
+    "files": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "media_type": {
+            "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*/[a-z0-9][a-z0-9!#$&^_.+-]*$",
+            "type": "string"
+          },
+          "relative_path": {
+            "maxLength": 512,
+            "not": {
+              "const": "manifest.json"
+            },
+            "pattern": "^[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$",
+            "type": "string"
+          },
+          "role": {
+            "pattern": "^[a-z][a-z0-9_.-]{0,63}$",
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "size_bytes": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "role",
+          "relative_path",
+          "sha256",
+          "size_bytes",
+          "media_type"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "limitations": {
+      "items": {
+        "maxLength": 280,
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "manifest_version": {
+      "pattern": "^1\\.0\\.(0|[1-9][0-9]*)$",
+      "type": "string"
+    },
+    "producer": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        "version": {
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "type": "object"
+    },
+    "records": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "media_type": {
+            "const": "application/json"
+          },
+          "record_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "type": "string"
+          },
+          "record_version": {
+            "pattern": "^1\\.0\\.(0|[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "relative_path": {
+            "maxLength": 512,
+            "not": {
+              "const": "manifest.json"
+            },
+            "pattern": "^[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$",
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "size_bytes": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "record_id",
+          "record_version",
+          "relative_path",
+          "sha256",
+          "size_bytes",
+          "media_type"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "manifest_version",
+    "artifact_id",
+    "artifact_version",
+    "evidence",
+    "producer",
+    "contract_versions",
+    "records",
+    "files"
+  ],
+  "title": "Kritva SIM simulation artifact manifest, version 1.0.x",
+  "type": "object"
+}

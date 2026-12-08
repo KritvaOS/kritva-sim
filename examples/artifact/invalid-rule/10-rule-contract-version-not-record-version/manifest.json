@@ -1,0 +1,32 @@
+{
+  "artifact_id": "10-rule-contract-version-not-record-version",
+  "artifact_version": "1.0.0",
+  "contract_versions": {
+    "scenario_record": "1.0.1"
+  },
+  "evidence": "SIMULATION_ONLY",
+  "files": [
+    {
+      "media_type": "application/json",
+      "relative_path": "records/scripts/s1-basic.json",
+      "role": "scenario_script",
+      "sha256": "e9051cc773aadaf51435c43574ae8d039a0d1d4ff3ffd938d1cc39f82b29ac70",
+      "size_bytes": 76
+    }
+  ],
+  "manifest_version": "1.0.0",
+  "producer": {
+    "name": "example-producer",
+    "version": "0.0.0"
+  },
+  "records": [
+    {
+      "media_type": "application/json",
+      "record_id": "rec-motion-001",
+      "record_version": "1.0.0",
+      "relative_path": "records/scenario-001.json",
+      "sha256": "dcf8d775c784f6ed50d69fb1994e9dab28e2fd70cebd20d3af4e76a48fff5fe2",
+      "size_bytes": 1741
+    }
+  ]
+}

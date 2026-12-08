@@ -1,0 +1,23 @@
+{
+  "artifact_id": "02-record-with-supporting-file",
+  "artifact_version": "1.0.0",
+  "contract_versions": {
+    "scenario_record": "1.0.0"
+  },
+  "evidence": "SIMULATION_ONLY",
+  "files": [
+    {
+      "media_type": "application/json",
+      "relative_path": "records/scripts/s1-basic.json",
+      "role": "scenario_script",
+      "sha256": "e9051cc773aadaf51435c43574ae8d039a0d1d4ff3ffd938d1cc39f82b29ac70",
+      "size_bytes": 76
+    }
+  ],
+  "manifest_version": "1.0.0",
+  "producer": {
+    "name": "example-producer",
+    "version": "0.0.0"
+  },
+  "records": []
+}

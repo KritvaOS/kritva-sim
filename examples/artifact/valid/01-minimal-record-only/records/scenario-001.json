@@ -1,0 +1,53 @@
+{
+  "artifact_refs": [],
+  "evidence": "SIMULATION_ONLY",
+  "inputs": [
+    {
+      "at": "18446744073709551615",
+      "id": "in-1",
+      "kind": "send",
+      "outcome": {
+        "raised": null
+      },
+      "payload": {
+        "bytes_hex": "00ff"
+      },
+      "sequence": 1,
+      "source": "community"
+    }
+  ],
+  "labels": [],
+  "outputs": [
+    {
+      "at": "18446744073709551615",
+      "caused_by": [
+        "in-1"
+      ],
+      "compare": true,
+      "digest": {
+        "algorithm": "sha256",
+        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "id": "out-1",
+      "kind": "delivery",
+      "sequence": 1,
+      "source": "community"
+    }
+  ],
+  "record_id": "rec-community-001",
+  "record_version": "1.0.0",
+  "seeds": [
+    {
+      "algorithm": "XORSHIFT64STAR",
+      "algorithm_version": "as-inventoried",
+      "effective_seed": "1",
+      "seed": "0",
+      "stream_id": "community-link"
+    }
+  ],
+  "timebase": {
+    "clock_domain": "VIRTUAL_MONOTONIC",
+    "clock_id": "community-virtual-clock",
+    "unit": "ns"
+  }
+}
