@@ -5,7 +5,7 @@
 | Task | KOS-SIM-001 (`planning/TASKS.md` at kritva-sim `4df3a9c32dd60479aac37cc09900dfcce73f50d9`) |
 | Status of this document | Evidence for review. KOS-SIM-001 stays PROPOSED until the owner accepts it. This document is not an acceptance, a baseline weight or credit. |
 | Prepared | 2026-12-08, by Claude (Cowork session) for the Owner, from the pinned commits below |
-| Reviewer | ChatGPT (advisory), against D-206 and the KOS-SIM-001 to KOS-SIM-004 criteria |
+| Reviewer | ChatGPT (advisory), against D-206 and the KOS-SIM-001 to KOS-SIM-004 criteria. Post-merge review of PR #2 on 2026-12-08 found the inventory substantively consistent with D-206 and asked for the wording changes made in this revision. ChatGPT could not fetch the repository files in that session, so the pinned hashes and source-level claims were not independently re-verified by it. |
 | Scope | Evidence only. It records what exists. It makes no implementation commitment and does not widen KOS-SIM-001 into simulator work. Software and simulation only (DEP-004). |
 
 ## 1. Method and pins
@@ -88,25 +88,27 @@ Limits of this inventory (stated so they are not mistaken for findings):
 
 | Asset | Stays owned by | SIM may | SIM may not |
 |---|---|---|---|
-| Motion S1 simulator, port, driver | MOTION | Reference its contract (section 17), vocabulary and report kinds; inventory it; later consume it through the SDK adapter. | Reimplement it, redefine Motion semantics, or take over ownership of the backend port (17.1). |
-| Motion input journal | MOTION | Reuse its semantics: ordered inputs with the monotonic reading, deterministic replay, and "raised the same type" mismatch rule. | Treat the Python journal as a portable format, or invent a parallel journal semantics (KOS-SIM-002 AC6). |
-| Sense generator, validators, stream contract | SENSE | Reference its seeds, expectations and contract codes; reuse codes as they are. | Alter the Sense contracts, or present synthetic data as a sensor model. |
-| Community simulated transport, mock hardware | COMMUNITY | Reference its link model and fault vocabulary; inventory it. | Reimplement it, or assume its headers or behaviour beyond what its own contract states. |
+| Motion S1 simulator, port, driver | MOTION | Reference its contract (section 17), vocabulary and report kinds; inventory it. Any later use through an SDK adapter (KOS-SDK-006) is future and conditional on an approved SIM interface; no such adapter is claimed to exist. | Reimplement it, imply that SIM owns its implementation, redefine Motion semantics, or take over ownership of the backend port (17.1). |
+| Motion input journal | MOTION (in-memory journal and lifecycle input semantics) | Reuse its semantics: ordered inputs with the monotonic reading, deterministic replay, and "raised the same type" mismatch rule. SIM defines its own portable serialization and record representation. | Treat the Python journal as a portable format, depend on Motion's internal input-method list, or invent a parallel journal semantics (KOS-SIM-002 AC6). |
+| Sense generator, validators, stream contract | SENSE | Reference its seeds, expectations and contract codes and preserve their provenance. | Alter the Sense contracts, present synthetic data as a sensor model, or treat Sense codes as SIM-wide fault codes (any mapping is for KOS-SIM-002 and KOS-SIM-003). |
+| Community simulated transport, mock hardware | COMMUNITY | Reference its link model and fault vocabulary, only to the extent inspected (headers were not inspected); inventory it. | Reimplement it, or assume its headers or behaviour beyond what its own contract states. |
 | Scenario/replay record, artifact interface, manifest, contract conformance suite | SIM (D-206) | Define and own these (KOS-SIM-002 to KOS-SIM-004). | Select a physics engine or simulator backend (explicit exclusion). |
+
+SIM owns the cross-workstream portable contract, not the underlying Motion, Sense or Community implementations. This inventory does not normalize the three timebases, the two PRNGs or the fault vocabularies in section 6: those are design decisions for KOS-SIM-002 and KOS-SIM-003, not facts established here.
 
 ## 6. Duplicate scope and unresolved integration questions
 
 These are observations for later tasks. None is a commitment.
 
-1. **Three timebases.** Motion: a finite number `now_ms` of milliseconds on an injected monotonic clock. Sense: an integer in ns with a named clock (`monotonic` or `utc`). Community: an unsigned 64-bit virtual `now_ns`. No conversion or shared rule exists. KOS-SIM-002 must define the record's timebase explicitly.
+1. **Three timebases.** Motion: a finite number `now_ms` of milliseconds on an injected monotonic clock. Sense: an integer in ns with a named clock (`monotonic` or `utc`). Community: an unsigned 64-bit virtual `now_ns`. No conversion or shared rule exists. KOS-SIM-002 must define the record's timebase explicitly, with clock domain and unit; a numeric conversion alone would not establish equivalent time semantics.
 2. **Two PRNGs, one without.** Sense uses SplitMix64 with a seed from 0 to 2^64 - 1. Community uses xorshift64* where seed 0 equals seed 1. Motion uses no randomness. A bare "seed" field is ambiguous; the record needs the generator algorithm and version as well.
 3. **Journal is not portable.** Motion's journal has no serialization, holds Python objects, and lists engine-specific input methods. Only its semantics can be reused.
 4. **No common "simulation-only" label.** Motion marks every output `simulated`. Sense says synthetic. Community mocks are named mock. KOS-SIM-002 and KOS-SIM-003 must map each onto the mandatory simulation-only evidence label (DEP-004).
 5. **No shared fault vocabulary.** Sense expected codes (contract codes and `FG_`/`STREAM_` codes), Motion backend fault codes (`BACKEND_UNAVAILABLE`, `BACKEND_COMMUNICATION_LOSS`, `BACKEND_EXECUTION_FAILURE`), and Community injection settings and error codes are separate.
 6. **Possible duplicate scope.** The Sense generator and the Community mock IMU both produce deterministic IMU-like data in different forms (seeded values against an arithmetic sequence with a fixed 9.81). Which is reference data for a scenario is undecided.
 7. **Fidelity ceiling.** Contract 17.7 leaves S2 and S3 as future work; no asset here is above S1 or functional level.
-8. **No SIM architecture document yet.** At `4df3a9c` the kritva-sim repository holds `LICENSE`, `README.md` and `planning/TASKS.md`. KOS-SIM-001 acceptance criterion 5 requires the inventory to be linked from "SIM architecture documentation", which does not exist. A decision is needed: add a minimal architecture document with the link in the same pull request, or accept the criterion as pending.
-9. **Related asset not in the task's list.** The Community Sense-to-Motion harness (D-201, D-203, DEP-009) exists as a separate V2-M5 planning item and is software and simulation evidence. It was not inspected at the pinned commit. Whether to inventory it under KOS-SIM-001 is an owner choice.
+8. **No SIM architecture document at the pinned commit.** At `4df3a9c` the kritva-sim repository holds `LICENSE`, `README.md` and `planning/TASKS.md`. KOS-SIM-001 acceptance criterion 5 requires the inventory to be linked from "SIM architecture documentation". The advisory review recommended a minimal `ARCHITECTURE.md` (purpose, D-206 boundary, links, exclusions); this revision adds it. Criterion 5 stays pending until the document is reviewed and the Owner accepts.
+9. **Related asset not in the task's list.** The Community Sense-to-Motion harness (D-201, D-203, DEP-009) exists as a separate V2-M5 planning item and is software and simulation evidence. It was not inspected at the pinned commit. The advisory review recommended keeping it out of KOS-SIM-001 and tracking it as a known related dependency, to be inventoried under its own scope. Owner confirmation is pending.
 10. **Not integrated.** Community's `sim` submodule is registered, not integrated; the Community CI build fetches only core (Community AGENTS.md section 23).
 
 ## 7. Acceptance criteria cross-check (KOS-SIM-001)
@@ -117,7 +119,7 @@ These are observations for later tasks. None is a commitment.
 | 2. Capabilities, inputs, outputs, dependencies, limitations and existing contracts recorded | Met at the depth described in section 1; header-only Community facts are marked not inspected. |
 | 3. Existing ownership distinguished from SIM-owned responsibilities | Met: section 5. |
 | 4. Duplicate scope and unresolved integration questions listed | Met: section 6. |
-| 5. Reviewed and linked from the SIM architecture documentation | Review pending; the architecture document does not exist yet (section 6, item 8). |
+| 5. Reviewed and linked from the SIM architecture documentation | Pending. `ARCHITECTURE.md` now links this inventory; acceptance of the review and the criterion is the Owner's. |
 
 ## Appendix A: evidence files and their sha256
 
