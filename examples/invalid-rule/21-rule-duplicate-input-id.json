@@ -1,0 +1,82 @@
+{
+  "artifact_refs": [
+    {
+      "media_type": "application/json",
+      "relative_path": "scripts/s1-basic.json",
+      "role": "scenario_script",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "evidence": "SIMULATION_ONLY",
+  "inputs": [
+    {
+      "at": "0",
+      "id": "in-1",
+      "kind": "example_method",
+      "outcome": {
+        "raised": null
+      },
+      "payload": {
+        "args": [],
+        "kwargs": {
+          "now_ms": 0
+        }
+      },
+      "sequence": 1,
+      "source": "motion"
+    },
+    {
+      "at": "1500000",
+      "id": "in-1",
+      "kind": "example_method",
+      "outcome": {
+        "raised": {
+          "source": "motion",
+          "type": "ClockError"
+        }
+      },
+      "payload": {
+        "args": [],
+        "kwargs": {
+          "now_ms": 1.5
+        }
+      },
+      "sequence": 2,
+      "source": "motion"
+    }
+  ],
+  "labels": [
+    "example"
+  ],
+  "outputs": [
+    {
+      "at": "0",
+      "caused_by": [
+        "in-1"
+      ],
+      "compare": false,
+      "id": "out-1",
+      "kind": "report",
+      "payload": {
+        "report": "EXECUTION_STARTED",
+        "simulated": true
+      },
+      "sequence": 1,
+      "source": "motion"
+    }
+  ],
+  "record_id": "example-motion-s1-001",
+  "record_version": "1.0.0",
+  "seeds": [
+    {
+      "algorithm": "NONE",
+      "algorithm_version": "none",
+      "stream_id": "motion"
+    }
+  ],
+  "timebase": {
+    "clock_domain": "MONOTONIC",
+    "clock_id": "motion-injected-clock",
+    "unit": "ns"
+  }
+}
