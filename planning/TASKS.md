@@ -18,8 +18,8 @@
 
 | Task ID | Title | Target milestone | Proposed estimate | Range | Planning status |
 |---|---|---|---:|---:|---|
-| KOS-SIM-001 | Inventory existing simulation assets and define ownership boundaries | V2-M2 | 3 | 2–4 | PROPOSED |
-| KOS-SIM-002 | Define portable scenario and replay record contract | V2-M2 | 5 | 4–6 | PROPOSED |
+| KOS-SIM-001 | Inventory existing simulation assets and define ownership boundaries | V2-M2 | 3 | 2–4 | ACCEPTED (owner accepted 2026-12-08; recorded in kritva-program D-214) |
+| KOS-SIM-002 | Define portable scenario and replay record contract | V2-M2 | 5 | 4–6 | ACCEPTED (owner accepted 2026-12-08; recorded in kritva-program D-215) |
 | KOS-SIM-003 | Define simulation artifact interface, manifest and versioning | V2-M2 | 5 | 4–6 | PROPOSED |
 | KOS-SIM-004 | Develop contract conformance suite and reference fixtures | V2-M2 | 5 | 4–6 | PROPOSED |
 | **Total** | | | **18** | **14–22** | |
