@@ -1,0 +1,36 @@
+{
+  "artifact_id": "03-two-records-and-limitations",
+  "artifact_version": "1.0.0",
+  "contract_versions": {
+    "scenario_record": "1.0.0"
+  },
+  "evidence": "SIMULATION_ONLY",
+  "files": [],
+  "limitations": [
+    "Simulation only; not physical or safety validation.",
+    "Seeds and time are scenario-declared; no hardware was involved."
+  ],
+  "manifest_version": "1.0.0",
+  "producer": {
+    "name": "example-producer",
+    "version": "0.0.0"
+  },
+  "records": [
+    {
+      "media_type": "application/json",
+      "record_id": "example-community-virtual-clock",
+      "record_version": "1.0.0",
+      "relative_path": "records/community-001.json",
+      "sha256": "933b0e93805cea7862e115c4fb3f88a7f507c8371a836e96d142f7783493de9d",
+      "size_bytes": 1111
+    },
+    {
+      "media_type": "application/json",
+      "record_id": "example-sense-splitmix",
+      "record_version": "1.0.0",
+      "relative_path": "records/sense-001.json",
+      "sha256": "de4555a17dc75f5752566b452998979b45e83c41c523fc8eae2fa7e1dc3f9845",
+      "size_bytes": 707
+    }
+  ]
+}
