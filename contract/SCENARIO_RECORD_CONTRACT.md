@@ -35,11 +35,13 @@ One time base per record: `{clock_domain, clock_id, unit}`.
 
 Motion carries a finite, non-decreasing floating-point `now_ms`. To place such a value in a record:
 
-1. Take the shortest decimal string that round-trips the IEEE-754 double (Python `repr`, ECMAScript `Number#toString`, expanded to plain decimal).
-2. Multiply that decimal by 1,000,000 exactly, in decimal arithmetic.
-3. The value converts only if the result is a whole number in `0 .. 2^64-1`. Otherwise the input is not representable and the record must not be produced. No rounding, truncation or clamping, ever.
+1. The source is an IEEE-754 binary64 value. It must be finite. It is converted from the binary64 value itself, never from a display or JSON formatting of it.
+2. Its decimal form is the number serialization that RFC 8785 section 3.2.2.3 defines (the ECMAScript `Number::toString` algorithm: the shortest digit string that round-trips to the same binary64), then expanded to plain decimal notation with no exponent. Language functions that implement this are only examples; the RFC procedure is the normative one.
+3. Negative zero is treated as `0`. Any other negative value is rejected.
+4. Multiply that decimal by 1,000,000 exactly, in decimal arithmetic.
+5. The value converts only if the result is a whole number in `0 .. 18446744073709551615`. Otherwise the input is not representable and the record must not be produced. No rounding, truncation or clamping, ever.
 
-Examples: `0` -> `"0"`, `1.5` -> `"1500000"`, `0.1` -> `"100000"`, `1e-7` (0.1 ns) is rejected, `-1` is rejected. The original `now_ms` stays in `payload` unchanged. The rule is a subset: Motion traces that use sub-nanosecond milliseconds cannot be carried, and this is stated rather than hidden.
+Test cases: `0` -> `"0"`; `-0.0` -> `"0"`; `1.5` -> `"1500000"`; `0.1` -> `"100000"`; `1e-7` (0.1 ns) rejected; `-1` rejected; `18446744073709.55` -> `"18446744073709550000"` (accepted, below the bound); `18446744073709.56` -> rejected (its result, 18446744073709560000, is past 2^64-1); `NaN` and the infinities rejected. The original `now_ms` stays in `payload` unchanged. The rule is a subset: Motion traces that use sub-nanosecond milliseconds cannot be carried, and this is stated rather than hidden.
 
 ## 5. Seeds
 
@@ -47,7 +49,7 @@ Examples: `0` -> `"0"`, `1.5` -> `"1500000"`, `0.1` -> `"100000"`, `1e-7` (0.1 n
 
 - `algorithm`: `SPLITMIX64` (Sense), `XORSHIFT64STAR` (Community) or `NONE` (Motion has no random stream). The algorithms are not interchangeable and no mapping between them is defined.
 - `seed` is the supplied seed as a decimal uint64 string, stored exactly as given. It is required unless `algorithm` is `NONE`, and forbidden for `NONE`.
-- `effective_seed` is optional derived metadata for an algorithm-defined normalization (for example Community's seed 0 behaving as 1). It never replaces `seed` and is only allowed with `seed`.
+- `effective_seed` is optional metadata asserted by the producer for an algorithm-defined normalization (for example Community's seed 0 behaving as 1). Neither the schema nor SIM verifies that it is the correct normalization of `seed`. It never replaces `seed`, is only allowed with `seed`, and is omitted when no normalization occurs.
 - `algorithm_version` is a non-empty string naming the exact definition in use. This draft does not enumerate versions; KOS-SIM-003 decides how they are pinned.
 
 ## 6. Inputs, outcomes and outputs
@@ -57,6 +59,9 @@ Examples: `0` -> `"0"`, `1.5` -> `"1500000"`, `0.1` -> `"100000"`, `1e-7` (0.1 n
 - `sequence` runs 1..n with no gaps. `at` is non-decreasing. `id` is unique across inputs.
 - `source` and `kind` are lower-case identifiers (`[a-z][a-z0-9_.-]{0,63}`) naming the originating workstream and the operation. SIM does not define a closed list.
 - `payload` is an inline JSON object. SIM does not interpret it.
+- `at` is the time reading the input carried, expressed in the record time base. Motion's journal keeps that reading inside each call's own arguments, not in a separate field, and which argument holds it differs by method. SIM does not define that choice: the producer derives `at` from the call's time argument, and keeps the original argument in `payload`.
+
+**Replay context** (`replay_context`, optional): `{source, kind, payload}`. Motion's `replay` builds a fresh engine from the backend description stored in the journal (`InputJournal.backend`) before applying any entry. That description is source-owned data. A producer that wants a Motion replay to be reconstructable carries it here, as an inline object, unchanged and uninterpreted by SIM. A record without `replay_context` carries the journal-entry semantics only and is not by itself sufficient to rebuild a Motion replay; this contract does not claim full Motion replay equivalence for it.
 - `outcome.raised` is `null` when the input completed, or `{source, type}` when it raised. `type` is opaque, source-specific text. It has no meaning beyond its `source`, and exception class names are not universal.
 
 **Replay.** Replay is defined by Motion's journal, not by SIM: apply the inputs in order to a fresh system; an input that raised when recorded must raise the same `type` again, and an input that did not raise must not. SIM defines no replay algorithm and no new comparison rule; a consumer that cannot reproduce an outcome reports a mismatch in its own terms.
@@ -70,7 +75,7 @@ Examples: `0` -> `"0"`, `1.5` -> `"1500000"`, `0.1` -> `"100000"`, `1e-7` (0.1 n
 
 ## 7. Artifact references and labels
 
-`artifact_refs`: `[{role, relative_path, sha256, media_type}]`. `relative_path` is a forward-slash path relative to the record's own location. It must not be absolute, contain `..` or `.` segments, contain a backslash, a colon or control characters, or be a URL. `sha256` is the digest of the referenced file's raw bytes as stored. The record never embeds artifact bytes.
+`artifact_refs`: `[{role, relative_path, sha256, media_type}]`. `relative_path` is a forward-slash path relative to the record's own location, one or more non-empty segments separated by `/`. Each segment uses only ASCII letters, digits, `.`, `_` and `-`, and does not begin with `.`. That excludes absolute paths, empty segments (`a//b`), `.` and `..` segments, hidden names, backslashes, colons, percent-encoding, non-ASCII characters (so no Unicode normalization question) and URLs. The path is compared byte for byte; consumers must not case-fold or normalize it. `sha256` is the digest of the referenced file's raw bytes as stored. The record never embeds artifact bytes.
 
 `labels` is a unique list of short free-form strings. They are never evidence and cannot override or replace `evidence`.
 
@@ -80,14 +85,16 @@ A conforming consumer must also check, and the `invalid-rule` examples show each
 
 ## 9. Compatibility
 
-- Same major: changes are additive only (new optional fields, new enum values). A new minor revises the schema file.
-- A consumer rejects a record whose major differs from the major it implements.
-- Because unknown fields are rejected, a consumer built for `1.m` rejects a `1.n` record with `n > m` that uses fields it does not know. Producers should emit the lowest minor that carries their data. A consumer built for `1.m` accepts any record at or below `1.m`.
+- Patch: a clarification or correction that does not change which records are accepted or what they mean.
+- Minor: new optional fields or new enum values. A new minor is a new schema file.
+- Major: incompatible changes.
+- A consumer implements one schema version. It always rejects unknown fields and unknown enum values, and rejects any record whose major differs from, or whose minor is higher than, the version it implements, unless it explicitly supports that version. Strictness is not relaxed to get forward compatibility.
+- Producers emit the lowest schema version that fully represents the record. This contract does not promise that a consumer of an older minor can read records written for a newer one, or the reverse for records that use later additions.
 - Source fault codes are never remapped. Sense codes, Motion backend codes and Community errors travel inside `payload` or `outcome.raised` with their `source`; SIM defines no common fault vocabulary.
 
 ## 10. AC6: comparison with the inventoried Motion journal
 
-Reference: KOS-SIM-001 inventory, section 2 (`stores/journal.py` of kritva-motion at the pinned commit): entries `{sequence, method, args, kwargs, raised}`, 20 input methods, `replay` raising `ReplayMismatch` when raising behaviour differs, in-memory Python only, no serialization.
+Reference: KOS-SIM-001 inventory, section 2, and `stores/journal.py` of kritva-motion read directly while revising this contract: entries `{sequence, method, args, kwargs, raised}` where `raised` is the exception type name or none, 20 input methods, an `InputJournal.backend` backend description that `replay` hands to `engine_factory` before applying any entry, `replay` raising `ReplayMismatch` when raising behaviour differs, in-memory Python only, no serialization. The inventory did not list the `backend` field; this contract does, and it is the reason for `replay_context`.
 
 | Motion journal | Record | Note |
 |---|---|---|
@@ -97,6 +104,7 @@ Reference: KOS-SIM-001 inventory, section 2 (`stores/journal.py` of kritva-motio
 | `args`, `kwargs` | `payload` (`{"args": [...], "kwargs": {...}}`) | original values kept as JSON; Python objects that are not JSON are not portable and the producer must encode them |
 | monotonic reading each input carried | `at` | converted by the section 4 rule; unrepresentable readings are rejected |
 | `raised` (exception type or none) | `outcome.raised` (`null` or `{source, type}`) | the same-type-or-none comparison is Motion's, reused unchanged |
+| `InputJournal.backend` (backend description the engine is built with) | `replay_context` (optional) | source-owned, carried unchanged; without it the record is not sufficient to rebuild a Motion replay |
 | `ReplayMismatch` | none | consumer behaviour, not data |
 | no durability, no serialization, reads no clock | portable JSON, no clock reads | this is the gap the record fills |
 
