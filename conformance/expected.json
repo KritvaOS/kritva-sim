@@ -1,0 +1,460 @@
+{
+  "contract/version-patterns": {
+    "codes": [],
+    "stage": "pass"
+  },
+  "conversion/now_ms=-0.0": {
+    "codes": [
+      "0"
+    ],
+    "stage": "pass"
+  },
+  "conversion/now_ms=-1.0": {
+    "codes": [],
+    "stage": "rejected"
+  },
+  "conversion/now_ms=-inf": {
+    "codes": [],
+    "stage": "rejected"
+  },
+  "conversion/now_ms=0.0": {
+    "codes": [
+      "0"
+    ],
+    "stage": "pass"
+  },
+  "conversion/now_ms=0.1": {
+    "codes": [
+      "100000"
+    ],
+    "stage": "pass"
+  },
+  "conversion/now_ms=1.5": {
+    "codes": [
+      "1500000"
+    ],
+    "stage": "pass"
+  },
+  "conversion/now_ms=18446744073709.55": {
+    "codes": [
+      "18446744073709550000"
+    ],
+    "stage": "pass"
+  },
+  "conversion/now_ms=18446744073709.56": {
+    "codes": [],
+    "stage": "rejected"
+  },
+  "conversion/now_ms=1e-7": {
+    "codes": [],
+    "stage": "rejected"
+  },
+  "conversion/now_ms=inf": {
+    "codes": [],
+    "stage": "rejected"
+  },
+  "conversion/now_ms=nan": {
+    "codes": [],
+    "stage": "rejected"
+  },
+  "examples/artifact/invalid-rule/01-rule-file-digest-mismatch": {
+    "codes": [
+      "A_SHA256_MISMATCH",
+      "A_SIZE_MISMATCH"
+    ],
+    "stage": "rules"
+  },
+  "examples/artifact/invalid-rule/02-rule-size-mismatch": {
+    "codes": [
+      "A_SIZE_MISMATCH"
+    ],
+    "stage": "rules"
+  },
+  "examples/artifact/invalid-rule/03-rule-unlisted-file-in-tree": {
+    "codes": [
+      "A_UNLISTED_FILE"
+    ],
+    "stage": "rules"
+  },
+  "examples/artifact/invalid-rule/04-rule-listed-file-missing": {
+    "codes": [
+      "A_MISSING_FILE"
+    ],
+    "stage": "rules"
+  },
+  "examples/artifact/invalid-rule/05-rule-record-id-mismatch": {
+    "codes": [
+      "A_RECORD_ID_MISMATCH"
+    ],
+    "stage": "rules"
+  },
+  "examples/artifact/invalid-rule/06-rule-record-version-mismatch": {
+    "codes": [
+      "A_CONTRACT_VERSION_MISMATCH",
+      "A_RECORD_VERSION_MISMATCH"
+    ],
+    "stage": "rules"
+  },
+  "examples/artifact/invalid-rule/07-rule-record-reference-not-in-manifest": {
+    "codes": [
+      "A_REFERENCE_NOT_IN_FILES"
+    ],
+    "stage": "rules"
+  },
+  "examples/artifact/invalid-rule/08-rule-wrong-path-base": {
+    "codes": [
+      "A_REFERENCE_NOT_IN_FILES"
+    ],
+    "stage": "rules"
+  },
+  "examples/artifact/invalid-rule/09-rule-duplicate-inventory-entry": {
+    "codes": [
+      "A_DUPLICATE_PATH"
+    ],
+    "stage": "rules"
+  },
+  "examples/artifact/invalid-rule/10-rule-contract-version-not-record-version": {
+    "codes": [
+      "A_CONTRACT_VERSION_MISMATCH"
+    ],
+    "stage": "rules"
+  },
+  "examples/artifact/invalid/01-missing-evidence.json": {
+    "codes": [
+      "/#required"
+    ],
+    "stage": "schema"
+  },
+  "examples/artifact/invalid/02-wrong-evidence.json": {
+    "codes": [
+      "/evidence#const"
+    ],
+    "stage": "schema"
+  },
+  "examples/artifact/invalid/03-unknown-field.json": {
+    "codes": [
+      "/#additionalProperties"
+    ],
+    "stage": "schema"
+  },
+  "examples/artifact/invalid/04-unknown-major.json": {
+    "codes": [
+      "/manifest_version#pattern"
+    ],
+    "stage": "schema"
+  },
+  "examples/artifact/invalid/05-absolute-path.json": {
+    "codes": [
+      "/files/0/relative_path#pattern"
+    ],
+    "stage": "schema"
+  },
+  "examples/artifact/invalid/06-path-traversal.json": {
+    "codes": [
+      "/files/0/relative_path#pattern"
+    ],
+    "stage": "schema"
+  },
+  "examples/artifact/invalid/07-url-path.json": {
+    "codes": [
+      "/files/0/relative_path#pattern"
+    ],
+    "stage": "schema"
+  },
+  "examples/artifact/invalid/08-sha256-uppercase.json": {
+    "codes": [
+      "/files/0/sha256#pattern"
+    ],
+    "stage": "schema"
+  },
+  "examples/artifact/invalid/09-negative-size.json": {
+    "codes": [
+      "/files/0/size_bytes#minimum"
+    ],
+    "stage": "schema"
+  },
+  "examples/artifact/invalid/10-no-records.json": {
+    "codes": [
+      "/records#minItems"
+    ],
+    "stage": "schema"
+  },
+  "examples/artifact/invalid/11-record-media-type.json": {
+    "codes": [
+      "/records/0/media_type#const"
+    ],
+    "stage": "schema"
+  },
+  "examples/artifact/invalid/12-producer-missing-version.json": {
+    "codes": [
+      "/producer#required"
+    ],
+    "stage": "schema"
+  },
+  "examples/artifact/invalid/13-contract-version-wildcard.json": {
+    "codes": [
+      "/contract_versions/scenario_record#pattern"
+    ],
+    "stage": "schema"
+  },
+  "examples/artifact/invalid/14-manifest-listed-in-inventory.json": {
+    "codes": [
+      "/files/0/relative_path#not"
+    ],
+    "stage": "schema"
+  },
+  "examples/artifact/invalid/15-artifact-version-not-semver.json": {
+    "codes": [
+      "/artifact_version#pattern"
+    ],
+    "stage": "schema"
+  },
+  "examples/artifact/invalid/16-limitations-not-strings.json": {
+    "codes": [
+      "/limitations/0#type"
+    ],
+    "stage": "schema"
+  },
+  "examples/artifact/invalid/17-files-missing.json": {
+    "codes": [
+      "/#required"
+    ],
+    "stage": "schema"
+  },
+  "examples/artifact/valid/01-minimal-record-only": {
+    "codes": [],
+    "stage": "pass"
+  },
+  "examples/artifact/valid/02-record-with-supporting-file": {
+    "codes": [],
+    "stage": "pass"
+  },
+  "examples/artifact/valid/03-two-records-and-limitations": {
+    "codes": [],
+    "stage": "pass"
+  },
+  "examples/invalid-rule/19-rule-sequence-gap.json": {
+    "codes": [
+      "R_SEQUENCE_INPUTS"
+    ],
+    "stage": "rules"
+  },
+  "examples/invalid-rule/20-rule-time-goes-backwards.json": {
+    "codes": [
+      "R_TIME_ORDER_INPUTS"
+    ],
+    "stage": "rules"
+  },
+  "examples/invalid-rule/21-rule-duplicate-input-id.json": {
+    "codes": [
+      "R_DUPLICATE_INPUT_ID"
+    ],
+    "stage": "rules"
+  },
+  "examples/invalid-rule/22-rule-caused-by-unknown-input.json": {
+    "codes": [
+      "R_CAUSED_BY_UNKNOWN"
+    ],
+    "stage": "rules"
+  },
+  "examples/invalid/01-missing-evidence-label.json": {
+    "codes": [
+      "/#required"
+    ],
+    "stage": "schema"
+  },
+  "examples/invalid/02-wrong-evidence-label.json": {
+    "codes": [
+      "/evidence#const"
+    ],
+    "stage": "schema"
+  },
+  "examples/invalid/03-evidence-only-in-labels.json": {
+    "codes": [
+      "/#required"
+    ],
+    "stage": "schema"
+  },
+  "examples/invalid/04-unknown-top-level-field.json": {
+    "codes": [
+      "/#additionalProperties"
+    ],
+    "stage": "schema"
+  },
+  "examples/invalid/05-unknown-major.json": {
+    "codes": [
+      "/record_version#pattern"
+    ],
+    "stage": "schema"
+  },
+  "examples/invalid/06-timestamp-as-json-number.json": {
+    "codes": [
+      "/inputs/0/at#type"
+    ],
+    "stage": "schema"
+  },
+  "examples/invalid/07-timestamp-exceeds-uint64.json": {
+    "codes": [
+      "/inputs/0/at#pattern"
+    ],
+    "stage": "schema"
+  },
+  "examples/invalid/08-seed-leading-zero.json": {
+    "codes": [
+      "/seeds/0/seed#pattern"
+    ],
+    "stage": "schema"
+  },
+  "examples/invalid/09-none-algorithm-with-seed.json": {
+    "codes": [
+      "/seeds/0#not"
+    ],
+    "stage": "schema"
+  },
+  "examples/invalid/10-effective-seed-without-seed.json": {
+    "codes": [
+      "/seeds/0#required"
+    ],
+    "stage": "schema"
+  },
+  "examples/invalid/11-unknown-clock-domain.json": {
+    "codes": [
+      "/timebase/clock_domain#enum"
+    ],
+    "stage": "schema"
+  },
+  "examples/invalid/12-unit-not-ns.json": {
+    "codes": [
+      "/timebase/unit#const"
+    ],
+    "stage": "schema"
+  },
+  "examples/invalid/13-output-payload-and-digest.json": {
+    "codes": [
+      "/outputs/0#oneOf"
+    ],
+    "stage": "schema"
+  },
+  "examples/invalid/14-output-neither-payload-nor-digest.json": {
+    "codes": [
+      "/outputs/0#oneOf"
+    ],
+    "stage": "schema"
+  },
+  "examples/invalid/15-artifact-absolute-path.json": {
+    "codes": [
+      "/artifact_refs/0/relative_path#pattern"
+    ],
+    "stage": "schema"
+  },
+  "examples/invalid/16-artifact-path-traversal.json": {
+    "codes": [
+      "/artifact_refs/0/relative_path#pattern"
+    ],
+    "stage": "schema"
+  },
+  "examples/invalid/17-artifact-url.json": {
+    "codes": [
+      "/artifact_refs/0/relative_path#pattern"
+    ],
+    "stage": "schema"
+  },
+  "examples/invalid/18-outcome-raised-bare-string.json": {
+    "codes": [
+      "/inputs/1/outcome/raised#oneOf"
+    ],
+    "stage": "schema"
+  },
+  "examples/invalid/19-replay-context-missing-payload.json": {
+    "codes": [
+      "/replay_context#required"
+    ],
+    "stage": "schema"
+  },
+  "examples/invalid/20-artifact-empty-path-segment.json": {
+    "codes": [
+      "/artifact_refs/0/relative_path#pattern"
+    ],
+    "stage": "schema"
+  },
+  "examples/invalid/21-artifact-dot-leading-segment.json": {
+    "codes": [
+      "/artifact_refs/0/relative_path#pattern"
+    ],
+    "stage": "schema"
+  },
+  "examples/valid/01-motion-journal-minimal.json": {
+    "codes": [],
+    "stage": "pass"
+  },
+  "examples/valid/02-community-uint64-seed-and-time.json": {
+    "codes": [],
+    "stage": "pass"
+  },
+  "examples/valid/03-sense-declared-utc.json": {
+    "codes": [],
+    "stage": "pass"
+  },
+  "fixture-set/artifact-identity": {
+    "codes": [],
+    "stage": "pass"
+  },
+  "generated/case-colliding-paths": {
+    "codes": [
+      "A_CASE_COLLISION"
+    ],
+    "stage": "rules"
+  },
+  "generated/duplicate-record-id": {
+    "codes": [
+      "A_DUPLICATE_RECORD_ID"
+    ],
+    "stage": "rules"
+  },
+  "generated/empty-directory-ignored": {
+    "codes": [],
+    "stage": "pass"
+  },
+  "generated/fifo-in-tree": {
+    "codes": [
+      "A_NON_REGULAR_ENTRY"
+    ],
+    "stage": "rules"
+  },
+  "generated/parse-byte-order-mark": {
+    "codes": [
+      "byte-order-mark"
+    ],
+    "stage": "parse"
+  },
+  "generated/parse-duplicate-key": {
+    "codes": [
+      "duplicate-key"
+    ],
+    "stage": "parse"
+  },
+  "generated/parse-nan": {
+    "codes": [
+      "non-finite"
+    ],
+    "stage": "parse"
+  },
+  "generated/parse-not-utf8": {
+    "codes": [
+      "not-utf8"
+    ],
+    "stage": "parse"
+  },
+  "generated/symlink-in-tree": {
+    "codes": [
+      "A_NON_REGULAR_ENTRY"
+    ],
+    "stage": "rules"
+  },
+  "generated/symlinked-directory": {
+    "codes": [
+      "A_NON_REGULAR_ENTRY"
+    ],
+    "stage": "rules"
+  }
+}

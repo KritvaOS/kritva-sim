@@ -1,0 +1,125 @@
+"""Rules of the artifact interface contract (KOS-SIM-003, sections 4, 5 and 11) that JSON Schema cannot
+express. Operates on an artifact tree on disk."""
+import hashlib
+import os
+import posixpath
+import stat
+
+from . import record_rules
+from .canonical import StrictJsonError, canonicalize, load_strict
+from .schema_check import failing_errors
+
+
+def artifact_digest(manifest):
+    """SHA-256 of the RFC 8785 canonical form of the manifest (contract section 4)."""
+    return hashlib.sha256(canonicalize(manifest)).hexdigest()
+
+
+def check_identity(items):
+    """Fixture-set consistency check, not a registry: the same artifact_id + artifact_version must never
+    map to two manifest digests. items is a list of (name, manifest). Returns sorted rule codes."""
+    seen, codes = {}, set()
+    for _, manifest in items:
+        key = (manifest["artifact_id"], manifest["artifact_version"])
+        digest = artifact_digest(manifest)
+        if seen.setdefault(key, digest) != digest:
+            codes.add("A_IDENTITY_DIGEST_CONFLICT")
+    return sorted(codes)
+
+
+def _walk(root):
+    """Return (regular file paths relative to root, non-regular entry paths). Never follows links."""
+    regular, other = [], []
+    for current, dirs, files in os.walk(root, followlinks=False):
+        for name in sorted(dirs + files):
+            full = os.path.join(current, name)
+            rel = os.path.relpath(full, root).replace(os.sep, "/")
+            mode = os.lstat(full).st_mode
+            if stat.S_ISDIR(mode):
+                continue
+            if stat.S_ISREG(mode):
+                regular.append(rel)
+            else:
+                other.append(rel)
+    return sorted(regular), sorted(other)
+
+
+def check_artifact(root, manifest_validator, record_validator):
+    """Return (sorted rule codes, info). The manifest must already be strict-JSON loadable."""
+    codes = set()
+    info = {}
+    try:
+        manifest = load_strict(os.path.join(root, "manifest.json"))
+    except (OSError, StrictJsonError):
+        return ["A_MANIFEST_UNREADABLE"], info
+    if failing_errors(manifest_validator, manifest):
+        return ["A_MANIFEST_SCHEMA"], info
+    info["artifact_digest"] = artifact_digest(manifest)
+
+    regular, other = _walk(root)
+    if other:
+        codes.add("A_NON_REGULAR_ENTRY")
+    regular = [p for p in regular if p != "manifest.json"]
+
+    inventory = {}
+    listed = [("records", e) for e in manifest["records"]] + [("files", e) for e in manifest["files"]]
+    for kind, entry in listed:
+        path = entry["relative_path"]
+        if path in inventory:
+            codes.add("A_DUPLICATE_PATH")
+        inventory[path] = (kind, entry)
+    folded = {}
+    for path in inventory:
+        folded.setdefault(path.lower(), set()).add(path)
+    if any(len(group) > 1 for group in folded.values()):
+        codes.add("A_CASE_COLLISION")
+    record_ids = [e["record_id"] for e in manifest["records"]]
+    if len(record_ids) != len(set(record_ids)):
+        codes.add("A_DUPLICATE_RECORD_ID")
+
+    if set(regular) - set(inventory):
+        codes.add("A_UNLISTED_FILE")
+    for path, (kind, entry) in sorted(inventory.items()):
+        full = os.path.join(root, *path.split("/"))
+        if path not in regular:
+            codes.add("A_MISSING_FILE")
+            continue
+        with open(full, "rb") as handle:
+            data = handle.read()
+        if hashlib.sha256(data).hexdigest() != entry["sha256"]:
+            codes.add("A_SHA256_MISMATCH")
+        if len(data) != entry["size_bytes"]:
+            codes.add("A_SIZE_MISMATCH")
+
+    for path, (kind, entry) in sorted(inventory.items()):
+        if kind != "records" or path not in regular:
+            continue
+        try:
+            record = load_strict(os.path.join(root, *path.split("/")))
+        except (OSError, StrictJsonError):
+            codes.add("A_RECORD_UNREADABLE")
+            continue
+        if failing_errors(record_validator, record):
+            codes.add("A_RECORD_SCHEMA")
+            continue
+        for code in record_rules.check_record(record):
+            codes.add("A_RECORD_RULE_" + code)
+        if record["record_id"] != entry["record_id"]:
+            codes.add("A_RECORD_ID_MISMATCH")
+        if record["record_version"] != entry["record_version"]:
+            codes.add("A_RECORD_VERSION_MISMATCH")
+        if entry["record_version"] != manifest["contract_versions"]["scenario_record"]:
+            codes.add("A_CONTRACT_VERSION_MISMATCH")
+        if record["evidence"] != manifest["evidence"]:
+            codes.add("A_EVIDENCE_MISMATCH")
+        for ref in record["artifact_refs"]:
+            resolved = posixpath.normpath(posixpath.join(posixpath.dirname(path), ref["relative_path"]))
+            if resolved.startswith("../") or resolved == ".." or resolved.startswith("/"):
+                codes.add("A_REFERENCE_ESCAPES_ROOT")
+                continue
+            target = inventory.get(resolved)
+            if target is None or target[0] != "files":
+                codes.add("A_REFERENCE_NOT_IN_FILES")
+            elif target[1]["sha256"] != ref["sha256"]:
+                codes.add("A_REFERENCE_SHA256_MISMATCH")
+    return sorted(codes), info
