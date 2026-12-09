@@ -127,6 +127,13 @@ def _generated_cases(workdir, root, record_validator, manifest_validator):
         manifest["records"].append(dict(manifest["records"][0], relative_path="records/scenario-002.json"))
         (case / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
 
+    def listed_through_link(case):
+        manifest = json.loads((case / "manifest.json").read_text())
+        os.symlink("records", case / "alias")
+        manifest["files"].append(dict(manifest["files"][0], relative_path="alias/scripts/s1-basic.json"))
+        (case / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+
+    yield "generated/listed-path-through-symlinked-directory", tree("listed-through-link", listed_through_link)
     yield "generated/symlink-in-tree", tree("symlink", symlink_file)
     yield "generated/symlinked-directory", tree("symlink-dir", symlink_dir)
     yield "generated/empty-directory-ignored", tree("empty-dir", empty_dir)
@@ -209,10 +216,12 @@ def build_report(root):
         "evidence": "SIMULATION_ONLY",
         "stages": ["parse", "schema", "rules"],
         "contract_files": {rel: sha256_file(root / rel) for rel in CONTRACT_FILES},
-        "contract_versions": {"scenario_record": "1.0.x", "artifact_manifest": "1.0.x",
-                              "checked_by": "the version patterns of the two schemas (fixture contract/version-patterns)"},
+        "contract_version_family": {"scenario_record": "1.0.x", "artifact_manifest": "1.0.x"},
+        "version_family_check": ("the schema family check only: the version patterns of the two schemas are compared "
+                                 "with the family this suite was written for (fixture contract/version-patterns); it "
+                                 "is not an inventory of the versions found in every fixture"),
         "environment": {"jsonschema": validator_version()},
-        "fixture_set": {"count": on_disk, "generated": sorted(generated),
+        "fixture_set": {"on_disk_count": on_disk, "generated": sorted(generated),
                         "id": hashlib.sha256(("\n".join(sorted(fixture_lines)) + "\n").encode()).hexdigest()},
         "artifact_digests": digests,
         "expected_without_fixture": unlisted,

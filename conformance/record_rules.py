@@ -8,8 +8,9 @@ U64_MAX = 2 ** 64 - 1
 def ms_to_ns(value):
     """Convert a Motion now_ms (binary64) to a decimal-string nanosecond value, or raise ValueError.
 
-    The decimal form is the shortest round-trip digit string of the binary64 value (Python repr yields
-    exactly those digits); it is multiplied by 1,000,000 in exact decimal arithmetic and must be a whole
+    The decimal form is the shortest round-trip digit string of the binary64 value. This relies on CPython's
+    repr producing those digits (checked by tests on a fixed seeded sample; not an independent ECMAScript
+    number serializer, and not a proof for every binary64 value); it is multiplied by 1,000,000 in exact decimal arithmetic and must be a whole
     number in 0..2^64-1. Negative zero is zero. Nothing is rounded.
     """
     if not isinstance(value, float):
