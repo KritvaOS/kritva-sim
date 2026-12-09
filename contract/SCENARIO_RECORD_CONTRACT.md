@@ -1,6 +1,6 @@
 # SIM scenario and replay record contract (version 1.0.x, DRAFT)
 
-**Task:** KOS-SIM-002 (PROPOSED; not accepted; acceptance is the Owner's). **Decision basis:** D-206 (SIM owns the artifact interface and one portable scenario and replay record that reuses Motion input-journal semantics; no simulator is built first). **Evidence:** every record is simulation only. This contract is documentation and a JSON Schema. It contains no simulator, no runtime code, no validator (executable checks belong to KOS-SIM-004, which is not approved) and no claim about physical behaviour.
+**Task:** KOS-SIM-002 (ACCEPTED by the Owner on 2026-12-08; see planning/KOS-SIM-002/EVIDENCE.md). **Decision basis:** D-206 (SIM owns the artifact interface and one portable scenario and replay record that reuses Motion input-journal semantics; no simulator is built first). **Evidence:** every record is simulation only. This contract is documentation and a JSON Schema. It contains no simulator, no runtime code, no validator (executable checks belong to KOS-SIM-004, which is not approved) and no claim about physical behaviour.
 
 Machine-readable form: `scenario-record.schema.json` (JSON Schema 2020-12). Examples: `../examples/valid/`, `../examples/invalid/` (rejected by the schema) and `../examples/invalid-rule/` (accepted by the schema, rejected by the rules in section 8).
 

@@ -48,8 +48,10 @@ Two smaller wording points from the #4 review were not applied and were not rais
 
 sha256 of the files as drafted (verify with `sha256sum`):
 
-- `contract/SCENARIO_RECORD_CONTRACT.md` `d78853a95485b1fb43dd0a266f4fd5da0780dbd8862e577518eb47cf0cc0934f`
+- `contract/SCENARIO_RECORD_CONTRACT.md` `68e40bccd8284a9b03f1da9225aea0737887bc42b55e78052920e027db6e889d`
 - `contract/scenario-record.schema.json` `4d96d4894fb9181c3131abd7d8112ba411ceda23a31cb2fb40fc5812e3fd0d75`
+
+The digests above were refreshed when the task status line in the contract header changed from PROPOSED to ACCEPTED; the contract rules themselves did not change.
 
 ## 6. Exclusions
 

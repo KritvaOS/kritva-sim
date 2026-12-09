@@ -1,6 +1,6 @@
 # KOS-SIM-003 evidence record: simulation artifact interface, manifest and versioning
 
-**Task:** KOS-SIM-003 (see `../TASKS.md`). **Owner:** Dinesh. **Status:** draft merged, not accepted. Approved to start by the Owner on 2026-12-08 (kritva-program PR #271); the draft merged in kritva-sim #7 before its advisory review, and the review follow-up is the PR that adds this file. Not accepted; acceptance is the Owner's and needs its own record. Software and simulation evidence only (DEP-004). No baseline change and no weight.
+**Task:** KOS-SIM-003 (see `../TASKS.md`). **Owner:** Dinesh. **Status:** ACCEPTED by the Owner on 2026-12-09 (recorded in kritva-program DECISIONS.md). Approved to start by the Owner on 2026-12-08 (kritva-program PR #271); the draft merged in kritva-sim #7 before its advisory review, and the review follow-up merged in kritva-sim #9. Software and simulation evidence only (DEP-004). No baseline change and no weight.
 
 ## 1. What is delivered (draft merged in kritva-sim #7, revised by the review follow-up)
 
@@ -37,8 +37,10 @@ It builds on the accepted KOS-SIM-002 scenario record contract and does not chan
 
 sha256 of the files as drafted (verify with `sha256sum`):
 
-- `contract/ARTIFACT_INTERFACE_CONTRACT.md` `f783f089d601c7ff6b55e08a978151238cb5715255e8e3cfe188d0f65cf441a4` (after the follow-up)
+- `contract/ARTIFACT_INTERFACE_CONTRACT.md` `a11a637f9293056bcec3e036162550147ed28bb910f070fb8e9a74f169a661b2` (after the follow-up)
 - `contract/artifact-manifest.schema.json` `f5c8110ae8c1337928392f2b808cbb0d810ece53621574cbaf7d6f3edfa72e46`
+
+The digests above were refreshed when the task status line in the contract header changed from PROPOSED to ACCEPTED; the contract rules themselves did not change.
 
 ## 6. Exclusions
 

@@ -1,6 +1,6 @@
 # KOS-SIM-004 evidence record: contract conformance suite and reference fixtures
 
-**Task:** KOS-SIM-004 (see `../TASKS.md`). **Owner:** Dinesh. **Status:** draft merged in kritva-sim #10, review follow-up in progress; approved to start by the Owner on 2026-12-08 (kritva-program PR #271). Not accepted; acceptance is the Owner's and needs its own record. Software and simulation evidence only (DEP-004). No baseline change and no weight.
+**Task:** KOS-SIM-004 (see `../TASKS.md`). **Owner:** Dinesh. **Status:** ACCEPTED by the Owner on 2026-12-09 (recorded in kritva-program DECISIONS.md); draft merged in kritva-sim #10, review follow-up merged in #11; approved to start by the Owner on 2026-12-08 (kritva-program PR #271). Software and simulation evidence only (DEP-004). No baseline change and no weight.
 
 ## 1. What is delivered
 
