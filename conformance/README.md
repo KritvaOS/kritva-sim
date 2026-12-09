@@ -1,0 +1,58 @@
+# SIM contract conformance suite (KOS-SIM-004)
+
+Executable checks for the two SIM-owned contracts: the scenario and replay record (`contract/SCENARIO_RECORD_CONTRACT.md`, KOS-SIM-002) and the simulation artifact manifest (`contract/ARTIFACT_INTERFACE_CONTRACT.md`, KOS-SIM-003).
+
+**Scope.** It validates contracts only. It makes no claim that any simulator backend or any physical hardware conforms to anything. All evidence is simulation only (DEP-004). It builds no simulator.
+
+## Run it locally
+
+From the repository root, with Python 3.10 or later:
+
+```
+pip install -r conformance/requirements.txt
+python -m unittest discover -s conformance/tests -t .
+python -m conformance
+```
+
+`python -m conformance` prints the conformance report as JSON and exits 0 only if every fixture behaves as expected. Add `--out FILE` to also write it to a file. `make conformance` runs the same three steps.
+
+Only the JSON Schema checks need a package (`jsonschema`, pinned together with its dependencies in `conformance/requirements.txt`). Every contract rule is plain standard library. The suite is deterministic: no clock, no randomness, no network, sorted output.
+
+## Stages
+
+Every fixture goes through the same stages in order and stops at the first one it fails; later stages never run for it, so a fixture cannot pass for the wrong reason.
+
+1. **parse**: strict JSON (UTF-8, no byte order mark, no duplicate keys, no `NaN` or infinities). Code: `duplicate-key`, `non-finite`, `byte-order-mark`, `not-utf8`, `invalid-json` or `unreadable`.
+2. **schema**: JSON Schema 2020-12. Code: an error identity `INSTANCE_PATH#keyword`, for example `/inputs/0/at#type`. Messages are never used.
+3. **rules**: the contract rules a schema cannot express (record and artifact rules below). Code: a rule code such as `R_SEQUENCE_INPUTS` or `A_UNLISTED_FILE`.
+
+For an artifact tree the manifest goes through parse and schema first; the artifact rules run only on a schema-valid manifest. Symbolic links and other non-regular entries are detected with `lstat` before any file is read or hashed, and a link is never followed.
+
+## What is checked
+
+- **Schemas.** Every fixture is validated against `contract/scenario-record.schema.json` or `contract/artifact-manifest.schema.json`. The expected outcome for a rejected fixture is the sorted set of error identities (instance path plus keyword), so a test says where and why a fixture fails. Each schema-invalid fixture is built to break one thing.
+- **Record rules** (record contract section 8): contiguous sequences, non-decreasing time, unique input, output and stream ids, `caused_by` references, and the Motion float-millisecond conversion (section 4) including its boundary cases.
+- **Artifact rules** (artifact contract sections 4, 5 and 11): closed-world inventory, raw-byte SHA-256 and size, record cross-checks (id, version, evidence, contract version), record reference resolution against the artifact root, unique record ids, case-colliding paths, and the artifact digest (SHA-256 of the RFC 8785 canonical manifest). The rule that one `artifact_id` + `artifact_version` maps to one manifest digest is checked only as a consistency check across the fixture set (`fixture-set/artifact-identity`); a registry that enforces it globally does not exist.
+- **Tree profile.** Symbolic links, other non-regular entries, ASCII case collisions and empty directories cannot be stored portably in git, so they are generated in a temporary directory at run time.
+
+## Fixtures and expectations
+
+Fixtures are the files under `examples/`. `conformance/expected.json` records, for each fixture, the expected stage (`pass`, `schema` or `rules`) and the failing keywords or rule codes. A new fixture without an entry, or an entry without a fixture, makes the run fail.
+
+## The report
+
+The report contract is this section; there is no JSON Schema for it yet (`report_version` is the evolution point). It is one JSON object, UTF-8, two-space indent, sorted keys, no timestamps and no machine data other than the validator version, so the same inputs give the same bytes:
+
+- `report_version` (string), `scope` (string, see below), `evidence` (`SIMULATION_ONLY`) and `stages` (the three stage names).
+- `contract_versions`: `1.0.x` for both contracts, checked by the version patterns of the two schemas (fixture `contract/version-patterns` fails if a schema accepts another family), and `contract_files`: SHA-256 of the four contract files, which pins the exact contract text that was checked.
+- `environment`: `{jsonschema: version}`.
+- `fixture_set`: `count` of on-disk fixtures, the names of the `generated` cases, and `id`, the SHA-256 of the sorted `path sha256` lines of every fixture file.
+- `artifact_digests`: the artifact digest of each valid reference tree.
+- `results`: sorted by fixture name; each has `fixture` (string), `expected` and `actual` (`{stage, codes}`, where `stage` is `pass`, `parse`, `schema`, `rules` or, for conversion cases, `rejected`) and `pass` (boolean). Conversion cases appear as `conversion/now_ms=...`.
+- `summary`: `passed` and `failed`. `expected_without_fixture` lists expectation entries with no fixture and counts as failures.
+
+`scope` says: contracts only; the report does not establish simulator-backend correctness, physical-hardware equivalence, safety validation, producer authenticity or the acceptance of any task; a pass means the implemented checks passed for this fixture set and is not proof of exhaustive correctness. Artifact digests are integrity identifiers, not authenticity certificates. A passing report is not an acceptance decision.
+
+## Adding a fixture
+
+Add the file or tree under `examples/`, run `python -m conformance`, check that the actual outcome is the one you intend, and add it to `conformance/expected.json`.
