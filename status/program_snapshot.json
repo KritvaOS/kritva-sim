@@ -1,0 +1,87 @@
+{
+  "baseline_tasks": {
+    "accepted_tasks": 0,
+    "baseline_tasks": 4,
+    "rows": 0
+  },
+  "evidence_notes": [
+    "KOS-SIM-001, KOS-SIM-002, KOS-SIM-003, KOS-SIM-004, KOS-SKILL-001, KOS-SKILL-M0-001, KOS-STUDIO-001, PROPOSED-NEW-COMMUNITY-018-01, PROPOSED-NEW-COMMUNITY-018-02: no current report from the owning workstream"
+  ],
+  "execution": {
+    "complete": 0,
+    "tasks": 4
+  },
+  "foundation": {
+    "accepted_tasks": 0,
+    "accepted_weight": 0,
+    "tasks": 0,
+    "weight": 0
+  },
+  "milestones": {
+    "M2": {
+      "accepted": 0,
+      "baseline": 18,
+      "point": 0,
+      "rows": 0
+    }
+  },
+  "program": {
+    "baseline_approved": true,
+    "baseline_version": 20,
+    "generated_at": "2026-12-09T03:08:56Z",
+    "release_state": "NOT_READY",
+    "view": "https://github.com/KritvaOS/kritva-program/blob/main/v2/tracking/STATUS_VIEW.md"
+  },
+  "repo": "Sim",
+  "repository": "KritvaOS/kritva-sim",
+  "schema_version": 2,
+  "tasks": [
+    {
+      "accepted": false,
+      "execution": "NOT_REPORTED",
+      "id": "KOS-SIM-001",
+      "kind": "baselined",
+      "milestone": "M2",
+      "title": "Inventory existing simulation assets and define ownership boundaries",
+      "weight": 3
+    },
+    {
+      "accepted": false,
+      "execution": "NOT_REPORTED",
+      "id": "KOS-SIM-002",
+      "kind": "baselined",
+      "milestone": "M2",
+      "title": "Define portable scenario and replay record contract",
+      "weight": 5
+    },
+    {
+      "accepted": false,
+      "execution": "NOT_REPORTED",
+      "id": "KOS-SIM-003",
+      "kind": "baselined",
+      "milestone": "M2",
+      "title": "Define simulation artifact interface, manifest and versioning",
+      "weight": 5
+    },
+    {
+      "accepted": false,
+      "execution": "NOT_REPORTED",
+      "id": "KOS-SIM-004",
+      "kind": "baselined",
+      "milestone": "M2",
+      "title": "Develop contract conformance suite and reference fixtures",
+      "weight": 5
+    }
+  ],
+  "titles": {
+    "M0": "Foundation",
+    "M1": "Studio",
+    "M2": "Build & Artifact",
+    "M3": "Control Plane",
+    "M4": "Booking & Commercial",
+    "M5": "Execution",
+    "M6": "Lab & Robot",
+    "M7": "Live & Results",
+    "M8": "Production"
+  }
+}
