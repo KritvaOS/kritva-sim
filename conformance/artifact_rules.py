@@ -6,8 +6,47 @@ import posixpath
 import stat
 
 from . import record_rules
-from .canonical import StrictJsonError, canonicalize, load_strict
+from .canonical import StrictJsonError, canonicalize, load_strict, loads_strict
 from .schema_check import failing_errors
+
+
+class UnsafePath(Exception):
+    """A listed path is not a regular file reached without links beneath the artifact root."""
+
+
+def read_regular(root, rel):
+    """Read the raw bytes of root/rel, or raise UnsafePath / OSError.
+
+    Every component is checked with lstat before it is used: a symbolic link or any other non-directory
+    intermediate component, or a final component that is not a regular file, is refused. The final open uses
+    O_NOFOLLOW where the platform has it, and the opened descriptor must be the same regular file that
+    lstat reported. A tree that is changed while the suite runs is not defended against beyond that check."""
+    parts = rel.split("/")
+    if not parts or any(part in ("", ".", "..") for part in parts):
+        raise UnsafePath(rel)
+    current = root
+    for index, part in enumerate(parts):
+        current = os.path.join(current, part)
+        mode = os.lstat(current).st_mode
+        if stat.S_ISLNK(mode):
+            raise UnsafePath(rel)
+        if index == len(parts) - 1:
+            if not stat.S_ISREG(mode):
+                raise UnsafePath(rel)
+        elif not stat.S_ISDIR(mode):
+            raise UnsafePath(rel)
+    before = os.lstat(current)
+    fd = os.open(current, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
+    try:
+        after = os.fstat(fd)
+        if not stat.S_ISREG(after.st_mode) or (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino):
+            raise UnsafePath(rel)
+        with os.fdopen(fd, "rb") as handle:
+            fd = None
+            return handle.read()
+    finally:
+        if fd is not None:
+            os.close(fd)
 
 
 def artifact_digest(manifest):
@@ -80,23 +119,27 @@ def check_artifact(root, manifest_validator, record_validator):
     if set(regular) - set(inventory):
         codes.add("A_UNLISTED_FILE")
     for path, (kind, entry) in sorted(inventory.items()):
-        full = os.path.join(root, *path.split("/"))
-        if path not in regular:
+        try:
+            data = read_regular(root, path)
+        except UnsafePath:
+            codes.add("A_NON_REGULAR_ENTRY")
+            continue
+        except OSError:
             codes.add("A_MISSING_FILE")
             continue
-        with open(full, "rb") as handle:
-            data = handle.read()
         if hashlib.sha256(data).hexdigest() != entry["sha256"]:
             codes.add("A_SHA256_MISMATCH")
         if len(data) != entry["size_bytes"]:
             codes.add("A_SIZE_MISMATCH")
 
     for path, (kind, entry) in sorted(inventory.items()):
-        if kind != "records" or path not in regular:
+        if kind != "records":
             continue
         try:
-            record = load_strict(os.path.join(root, *path.split("/")))
-        except (OSError, StrictJsonError):
+            record = loads_strict(read_regular(root, path))
+        except (UnsafePath, OSError):
+            continue  # already reported as A_NON_REGULAR_ENTRY or A_MISSING_FILE
+        except StrictJsonError:
             codes.add("A_RECORD_UNREADABLE")
             continue
         if failing_errors(record_validator, record):

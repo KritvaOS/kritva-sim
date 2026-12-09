@@ -199,6 +199,30 @@ class ArtifactRuleTests(unittest.TestCase):
         (self.tree / "records/scripts/s1-basic.json").unlink()
         self.assertEqual(self.check()[0], ["A_MISSING_FILE"])
 
+    def test_read_regular_refuses_links_and_non_regular(self):
+        root = str(self.tree)
+        self.assertEqual(artifact_rules.read_regular(root, "manifest.json")[:1], b"{")
+        os.symlink("records", self.tree / "alias")
+        os.symlink("manifest.json", self.tree / "final-link.json")
+        (self.tree / "dir-entry").mkdir()
+        for rel in ("alias/scenario-001.json", "final-link.json", "dir-entry", "records/../manifest.json",
+                    "/etc/passwd", "records//scenario-001.json", "./manifest.json"):
+            with self.assertRaises(artifact_rules.UnsafePath, msg=rel):
+                artifact_rules.read_regular(root, rel)
+        with self.assertRaises(FileNotFoundError):
+            artifact_rules.read_regular(root, "records/absent.json")
+        if hasattr(os, "mkfifo"):
+            os.mkfifo(self.tree / "pipe")
+            with self.assertRaises(artifact_rules.UnsafePath):
+                artifact_rules.read_regular(root, "pipe")
+
+    def test_listed_path_through_symlinked_directory_is_reported(self):
+        manifest = json.loads((self.tree / "manifest.json").read_text())
+        os.symlink("records", self.tree / "alias")
+        manifest["files"].append(dict(manifest["files"][0], relative_path="alias/scripts/s1-basic.json"))
+        (self.tree / "manifest.json").write_text(json.dumps(manifest))
+        self.assertEqual(self.check()[0], ["A_NON_REGULAR_ENTRY"])
+
     def test_wrong_path_base_is_caught(self):
         manifest = json.loads((self.tree / "manifest.json").read_text())
         (self.tree / "scripts").mkdir()
@@ -223,6 +247,10 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(report["evidence"], "SIMULATION_ONLY")
         self.assertEqual(sorted(report["contract_files"]), sorted(set(report["contract_files"])))
         self.assertRegex(report["fixture_set"]["id"], r"^[0-9a-f]{64}$")
+        self.assertIn("contract_version_family", report)
+        self.assertIn("version_family_check", report)
+        self.assertNotIn("contract_versions", report)
+        self.assertGreater(report["fixture_set"]["on_disk_count"], 0)
 
     def test_changed_expectation_is_reported_as_failure(self):
         tmp = tempfile.mkdtemp()

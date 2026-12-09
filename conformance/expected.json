@@ -421,6 +421,12 @@
     ],
     "stage": "rules"
   },
+  "generated/listed-path-through-symlinked-directory": {
+    "codes": [
+      "A_NON_REGULAR_ENTRY"
+    ],
+    "stage": "rules"
+  },
   "generated/parse-byte-order-mark": {
     "codes": [
       "byte-order-mark"
