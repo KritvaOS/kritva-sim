@@ -16,12 +16,14 @@ A simulation artifact is a directory tree whose root holds one `manifest.json`. 
 |---|---|
 | `manifest_version` | Version of this manifest contract, `1.0.x`. |
 | `artifact_id` | Producer-chosen name, 1 to 128 characters from `A-Z a-z 0-9 . _ -`, starting alphanumeric. |
-| `artifact_version` | Producer-controlled content version, `MAJOR.MINOR.PATCH`, no pre-release or build suffix. It says nothing about any contract version. |
+| `artifact_version` | Producer-controlled content version, `MAJOR.MINOR.PATCH` with three numeric components and no pre-release or build suffix (a restricted form, not full SemVer 2.0). It says nothing about any contract version. |
 | `evidence` | The constant `SIMULATION_ONLY`. |
 | `producer` | `{name, version}`, free-form identification. It names what produced the tree and states nothing about that tool's conformance, fidelity or suitability. It is not a backend selection. |
 | `contract_versions` | `{scenario_record}`: the exact record contract version (`1.0.N`, no wildcard) that every record in the artifact uses. |
 | `records` | One or more `{record_id, record_version, relative_path, sha256, size_bytes, media_type}`; `media_type` is `application/json`. |
 | `files` | Zero or more `{role, relative_path, sha256, size_bytes, media_type}` for supporting files (scripts, tables, logs). |
+
+`size_bytes` is a JSON integer from 0 to 9007199254740991 (2^53-1), the largest value every JSON implementation reads exactly. A file larger than that cannot be listed in version 1.0 of this contract. `media_type` is declared metadata only: it is not proof of content format, and a consumer must not infer parseability or trust from it or from a file extension. Record files must in fact parse as UTF-8 JSON and conform to the record contract, whatever the manifest says.
 | `limitations` | Optional list of short caveat strings. They may add caveats and never weaken the evidence label (section 9). |
 
 There are no timestamps, so identical content gives identical bytes. There is no signature field and no lifecycle state (sections 4 and 6).
@@ -38,6 +40,14 @@ Four versions are kept apart and none replaces another: `manifest_version` (this
 ## 5. Inventory and path resolution
 
 **Closed world.** Every file in the tree except `manifest.json` appears exactly once in `records` or `files`, and every listed path exists. An unlisted file, a missing file or a path listed twice is an error. `manifest.json` itself is never listed. A consumer never uses a file that is not in the inventory.
+
+**Tree profile.** The logical rules above are made portable across filesystems by these rules, which apply to the tree as stored and to the tree as restored by any transport:
+
+- Only regular files and directories exist in the tree. A symbolic link, device, socket, FIFO or any other non-regular entry makes the artifact invalid, whether or not it is listed. Every listed path resolves to exactly one regular file beneath the artifact root. Hard links are a storage detail: identity is by path and bytes, and each path is verified on its own.
+- No two inventory paths (across `records` and `files` together) may be equal after ASCII case folding (`A-Z` to `a-z`). Such artifacts cannot be restored faithfully on a case-insensitive filesystem and are invalid. This is a collision check only: path comparison everywhere else stays exact and case-sensitive, a consumer never folds a path to make it match, and the record contract's byte-for-byte comparison is unchanged.
+- Empty directories carry no meaning. A consumer ignores them and a producer should not rely on them. A directory that holds a non-regular entry is still invalid.
+- File mode, owner, timestamps, extended attributes and directory metadata are outside the artifact identity and are neither hashed nor required to be preserved.
+- `records` and `files` are semantically unordered lists, and a consumer must not depend on their order. Because the artifact digest is taken over the canonical manifest, the order is part of the digest, so producers write each array sorted by `relative_path` in ascending bytewise order, which is also what makes a manifest reproducible.
 
 **Manifest paths** (`relative_path` in `records` and `files`) are relative to the directory that holds `manifest.json` (the artifact root).
 
@@ -83,7 +93,7 @@ No physics engine, simulator backend (Gazebo, MuJoCo, Renode or any other), simu
 
 ## 11. Rules the schema cannot express
 
-A conforming consumer also checks, and the `invalid-rule` examples show each: file digest and size equal the manifest entry; the inventory is closed (no unlisted file, no missing file, no duplicate path); each record's `record_id`, `record_version` and `evidence` equal its manifest entry (and the manifest `evidence`); each record's version equals `contract_versions.scenario_record`; every record `artifact_ref` resolves by the section 5 algorithm to a `files` entry with the same `sha256`; the record itself conforms to the record contract including its own rules (record contract section 8); and the pair `artifact_id` + `artifact_version` has only one manifest digest.
+A conforming consumer also checks, and the `invalid-rule` examples show each of those that can be stored portably: file digest and size equal the manifest entry; the inventory is closed (no unlisted file, no missing file, no duplicate path, and no two paths that differ only by ASCII case); the tree has no symbolic link or other non-regular entry; `record_id` values are unique across `records`; each record's `record_id`, `record_version` and `evidence` equal its manifest entry (and the manifest `evidence`); each record's version equals `contract_versions.scenario_record`; every record `artifact_ref` resolves by the section 5 algorithm to a `files` entry with the same `sha256`; the record itself conforms to the record contract including its own rules (record contract section 8); and the pair `artifact_id` + `artifact_version` has only one manifest digest.
 
 ## 12. KOS-SIM-003 acceptance criteria cross-check
 
@@ -98,3 +108,7 @@ A conforming consumer also checks, and the `invalid-rule` examples show each: fi
 | 7. Valid and invalid examples | `examples/artifact/valid` (3), `invalid` (17), `invalid-rule` (10) |
 
 Checks run while drafting: the schema is valid JSON Schema 2020-12; the 3 valid manifests pass the schema; the 17 invalid manifests are rejected; a throwaway script (not part of this repository) confirmed that the 3 valid trees satisfy and each of the 10 `invalid-rule` trees violates the section 11 rules. The executable form of those checks is KOS-SIM-004's job.
+
+The tree-profile violations (a symbolic link, two paths that differ only by case) have no fixture in this repository, because a git checkout on a case-insensitive filesystem or with symlink support turned off cannot store them faithfully. KOS-SIM-004 should generate them in a temporary directory at test time.
+
+Revision note: the tree profile, the `size_bytes` bound, the `media_type` statement and the array-order rule in sections 2 and 5 were added after the draft merged in kritva-sim #7, in response to a post-merge advisory review and before any acceptance, so the contract version stays `1.0.x`.
