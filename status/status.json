@@ -1,0 +1,117 @@
+{
+  "schema_version": "2.0",
+  "workstream_id": "SIM",
+  "repo": "KritvaOS/kritva-sim",
+  "source": {
+    "branch": "main",
+    "commit": "542ea539e48048005bebc0e29f1f9b9aa3b0ffff",
+    "tag": null
+  },
+  "tasks": [
+    {
+      "task_id": "KOS-SIM-001",
+      "execution": "COMPLETE",
+      "git_sync": "SYNCED",
+      "readiness": "IMPLEMENTABLE",
+      "evidence": [
+        {
+          "type": "software",
+          "uri": "planning/KOS-SIM-001/INVENTORY.md",
+          "description": "Evidence inventory of the Motion S1 simulator, the Sense generator and frame-graph checks and the Community simulated transport and mock hardware, pinned by commit with a sha256 appendix; documentation only",
+          "commit": null,
+          "ci_run": null,
+          "report_sha256": null,
+          "result": null
+        },
+        {
+          "type": "software",
+          "uri": "https://github.com/KritvaOS/kritva-sim/actions/runs/48219865424",
+          "description": "Same conformance workflow run on push to main for the evidence commit (the merge of pull request 13): 25 unit tests and 82 of 82 conformance results passed. Contracts only; no simulator backend or physical hardware conformance is claimed. The deliverable of this task is a document, so the run shows the repository checks on the evidence commit, not a test of the inventory",
+          "commit": "542ea539e48048005bebc0e29f1f9b9aa3b0ffff",
+          "ci_run": "https://github.com/KritvaOS/kritva-sim/actions/runs/48219865424",
+          "report_sha256": null,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "task_id": "KOS-SIM-002",
+      "execution": "COMPLETE",
+      "git_sync": "SYNCED",
+      "readiness": "IMPLEMENTABLE",
+      "evidence": [
+        {
+          "type": "software",
+          "uri": "planning/KOS-SIM-002/EVIDENCE.md",
+          "description": "Acceptance cross-check for the portable scenario and replay record contract (contract/SCENARIO_RECORD_CONTRACT.md and its schema, 3 valid, 21 invalid and 4 rule-invalid fixtures)",
+          "commit": null,
+          "ci_run": null,
+          "report_sha256": null,
+          "result": null
+        },
+        {
+          "type": "software",
+          "uri": "https://github.com/KritvaOS/kritva-sim/actions/runs/48219865424",
+          "description": "Same conformance workflow run on push to main for the evidence commit (the merge of pull request 13): 25 unit tests and 82 of 82 conformance results passed. Contracts only; no simulator backend or physical hardware conformance is claimed",
+          "commit": "542ea539e48048005bebc0e29f1f9b9aa3b0ffff",
+          "ci_run": "https://github.com/KritvaOS/kritva-sim/actions/runs/48219865424",
+          "report_sha256": null,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "task_id": "KOS-SIM-003",
+      "execution": "COMPLETE",
+      "git_sync": "SYNCED",
+      "readiness": "IMPLEMENTABLE",
+      "evidence": [
+        {
+          "type": "software",
+          "uri": "planning/KOS-SIM-003/EVIDENCE.md",
+          "description": "Acceptance cross-check for the artifact interface, manifest and versioning contract (contract/ARTIFACT_INTERFACE_CONTRACT.md and its schema, 3 valid trees, 17 invalid manifests and 10 rule-invalid trees)",
+          "commit": null,
+          "ci_run": null,
+          "report_sha256": null,
+          "result": null
+        },
+        {
+          "type": "software",
+          "uri": "https://github.com/KritvaOS/kritva-sim/actions/runs/48219865424",
+          "description": "Same conformance workflow run on push to main for the evidence commit (the merge of pull request 13): 25 unit tests and 82 of 82 conformance results passed. Contracts only; no simulator backend or physical hardware conformance is claimed",
+          "commit": "542ea539e48048005bebc0e29f1f9b9aa3b0ffff",
+          "ci_run": "https://github.com/KritvaOS/kritva-sim/actions/runs/48219865424",
+          "report_sha256": null,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "task_id": "KOS-SIM-004",
+      "execution": "COMPLETE",
+      "git_sync": "SYNCED",
+      "readiness": "IMPLEMENTABLE",
+      "evidence": [
+        {
+          "type": "software",
+          "uri": "planning/KOS-SIM-004/EVIDENCE.md",
+          "description": "Acceptance cross-check for the conformance suite and reference fixtures (conformance/, python -m conformance)",
+          "commit": null,
+          "ci_run": null,
+          "report_sha256": null,
+          "result": null
+        },
+        {
+          "type": "software",
+          "uri": "https://github.com/KritvaOS/kritva-sim/actions/runs/48219865424",
+          "description": "The conformance workflow run on push to main for the evidence commit (the merge of pull request 13): 25 unit tests and 82 of 82 conformance results passed. Contracts only; no simulator backend or physical hardware conformance is claimed",
+          "commit": "542ea539e48048005bebc0e29f1f9b9aa3b0ffff",
+          "ci_run": "https://github.com/KritvaOS/kritva-sim/actions/runs/48219865424",
+          "report_sha256": null,
+          "result": "PASS"
+        }
+      ]
+    }
+  ],
+  "updated_at": "2026-12-10T01:58:04Z"
+}
