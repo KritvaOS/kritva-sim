@@ -4,7 +4,7 @@
   "repo": "KritvaOS/kritva-sim",
   "source": {
     "branch": "main",
-    "commit": "542ea539e48048005bebc0e29f1f9b9aa3b0ffff",
+    "commit": "f38e29eeceb275ed09f2d07903e56159a74f7911",
     "tag": null
   },
   "tasks": [
@@ -26,7 +26,7 @@
         {
           "type": "software",
           "uri": "https://github.com/KritvaOS/kritva-sim/actions/runs/48219865424",
-          "description": "Same conformance workflow run on push to main for the evidence commit (the merge of pull request 13): 25 unit tests and 82 of 82 conformance results passed. Contracts only; no simulator backend or physical hardware conformance is claimed. The deliverable of this task is a document, so the run shows the repository checks on the evidence commit, not a test of the inventory",
+          "description": "conformance: PASS on the merge commit of pull request 13 (push to main): 25 unit tests and 82 of 82 conformance results passed. Contracts only; no simulator backend or physical hardware conformance is claimed. The deliverable of this task is a document, so the run shows the repository checks on the evidence commit, not a test of the inventory",
           "commit": "542ea539e48048005bebc0e29f1f9b9aa3b0ffff",
           "ci_run": "https://github.com/KritvaOS/kritva-sim/actions/runs/48219865424",
           "report_sha256": null,
@@ -52,7 +52,7 @@
         {
           "type": "software",
           "uri": "https://github.com/KritvaOS/kritva-sim/actions/runs/48219865424",
-          "description": "Same conformance workflow run on push to main for the evidence commit (the merge of pull request 13): 25 unit tests and 82 of 82 conformance results passed. Contracts only; no simulator backend or physical hardware conformance is claimed",
+          "description": "conformance: PASS on the merge commit of pull request 13 (push to main): 25 unit tests and 82 of 82 conformance results passed. Contracts only; no simulator backend or physical hardware conformance is claimed",
           "commit": "542ea539e48048005bebc0e29f1f9b9aa3b0ffff",
           "ci_run": "https://github.com/KritvaOS/kritva-sim/actions/runs/48219865424",
           "report_sha256": null,
@@ -78,7 +78,7 @@
         {
           "type": "software",
           "uri": "https://github.com/KritvaOS/kritva-sim/actions/runs/48219865424",
-          "description": "Same conformance workflow run on push to main for the evidence commit (the merge of pull request 13): 25 unit tests and 82 of 82 conformance results passed. Contracts only; no simulator backend or physical hardware conformance is claimed",
+          "description": "conformance: PASS on the merge commit of pull request 13 (push to main): 25 unit tests and 82 of 82 conformance results passed. Contracts only; no simulator backend or physical hardware conformance is claimed",
           "commit": "542ea539e48048005bebc0e29f1f9b9aa3b0ffff",
           "ci_run": "https://github.com/KritvaOS/kritva-sim/actions/runs/48219865424",
           "report_sha256": null,
@@ -104,7 +104,7 @@
         {
           "type": "software",
           "uri": "https://github.com/KritvaOS/kritva-sim/actions/runs/48219865424",
-          "description": "The conformance workflow run on push to main for the evidence commit (the merge of pull request 13): 25 unit tests and 82 of 82 conformance results passed. Contracts only; no simulator backend or physical hardware conformance is claimed",
+          "description": "conformance: PASS on the merge commit of pull request 13 (push to main): 25 unit tests and 82 of 82 conformance results passed. Contracts only; no simulator backend or physical hardware conformance is claimed",
           "commit": "542ea539e48048005bebc0e29f1f9b9aa3b0ffff",
           "ci_run": "https://github.com/KritvaOS/kritva-sim/actions/runs/48219865424",
           "report_sha256": null,
@@ -113,5 +113,5 @@
       ]
     }
   ],
-  "updated_at": "2026-12-10T01:58:04Z"
+  "updated_at": "2026-12-10T02:33:53Z"
 }
