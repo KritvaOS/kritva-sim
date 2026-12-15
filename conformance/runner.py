@@ -145,7 +145,10 @@ def _generated_cases(workdir, root, record_validator, manifest_validator):
     raw = {"parse-duplicate-key": b'{"record_version":"1.0.0","record_version":"1.0.0"}',
            "parse-nan": b'{"record_version":NaN}',
            "parse-byte-order-mark": b"\xef\xbb\xbf" + base_record.read_bytes(),
-           "parse-not-utf8": b"\xff\xfe\x00"}
+           "parse-not-utf8": b"\xff\xfe\x00",
+           "parse-lone-surrogate": b'{"record_version":"\\ud800"}',
+           "parse-number-overflow": b'{"record_version":1e400}',
+           "parse-nesting-too-deep": b'{"record_version":' + b"[" * 100000 + b"]" * 100000 + b"}"}
     for name, data in raw.items():
         path = Path(workdir) / (name + ".json")
         path.write_bytes(data)

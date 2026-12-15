@@ -22,7 +22,7 @@ Only the JSON Schema checks need a package (`jsonschema`, pinned together with i
 
 Every fixture goes through the same stages in order and stops at the first one it fails; later stages never run for it, so a fixture cannot pass for the wrong reason.
 
-1. **parse**: strict JSON (UTF-8, no byte order mark, no duplicate keys, no `NaN` or infinities). Code: `duplicate-key`, `non-finite`, `byte-order-mark`, `not-utf8`, `invalid-json` or `unreadable`.
+1. **parse**: strict JSON (UTF-8, no byte order mark, no duplicate keys, no `NaN` or infinities, no number that overflows binary64 such as `1e400`, no lone UTF-16 surrogate escape such as `"\ud800"`, nesting at most 64 arrays or objects deep). Code: `duplicate-key`, `non-finite` (also for `1e400`), `byte-order-mark`, `not-utf8`, `lone-surrogate`, `invalid-json` (also for nesting deeper than 64 and an integer too long to convert) or `unreadable`. The loader raises nothing but these codes, and a fuzz test with fixed seeds checks that no input makes the loader, the artifact checks or the runner raise.
 2. **schema**: JSON Schema 2020-12. Code: an error identity `INSTANCE_PATH#keyword`, for example `/inputs/0/at#type`. Messages are never used.
 3. **rules**: the contract rules a schema cannot express (record and artifact rules below). Code: a rule code such as `R_SEQUENCE_INPUTS` or `A_UNLISTED_FILE`.
 

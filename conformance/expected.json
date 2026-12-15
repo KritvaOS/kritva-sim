@@ -445,15 +445,33 @@
     ],
     "stage": "parse"
   },
+  "generated/parse-lone-surrogate": {
+    "codes": [
+      "lone-surrogate"
+    ],
+    "stage": "parse"
+  },
   "generated/parse-nan": {
     "codes": [
       "non-finite"
     ],
     "stage": "parse"
   },
+  "generated/parse-nesting-too-deep": {
+    "codes": [
+      "invalid-json"
+    ],
+    "stage": "parse"
+  },
   "generated/parse-not-utf8": {
     "codes": [
       "not-utf8"
+    ],
+    "stage": "parse"
+  },
+  "generated/parse-number-overflow": {
+    "codes": [
+      "non-finite"
     ],
     "stage": "parse"
   },
