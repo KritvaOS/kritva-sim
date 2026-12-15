@@ -1,0 +1,52 @@
+#==============================================================================
+# Copyright (c) 2026 Kritva Robotics Private Limited.
+# SPDX-License-Identifier: Apache-2.0
+#
+# File        : conflict-marker-check.yml
+# Description : GitHub Actions check that changed files hold no merge-conflict markers
+#
+# Component   : Infrastructure
+# Module      : Repository Checks
+# Layer       : Development Infrastructure
+#
+# Requirements: kritva-program issue 308 (KCI-X-12)
+# API         : GitHub Actions workflow
+#
+# Author      : KritvaOS
+# Created     : 15-12-2026
+#==============================================================================
+
+# conflict-marker-check.yml: fails when a file added, modified or renamed by the pull request (or push) holds a
+# line that starts with <<<<<<< or >>>>>>>, or a bare ======= inside such a block. It reads only this repository.
+name: conflict-marker-check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  conflict-marker-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Self-test the checker
+        run: python3 scripts/test_check_conflict_markers.py
+      - name: Check changed files for merge-conflict markers
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "Checking files changed since $BASE"
+            git diff --name-only --diff-filter=AMR -z "$BASE" HEAD | xargs -0 -r python3 scripts/check_conflict_markers.py
+          else
+            echo "No base commit to compare with; checking every tracked file"
+            git ls-files -z | xargs -0 -r python3 scripts/check_conflict_markers.py
+          fi
