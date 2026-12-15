@@ -119,6 +119,12 @@
     ],
     "stage": "rules"
   },
+  "examples/artifact/invalid-rule/11-rule-physical-or-certified-claim": {
+    "codes": [
+      "A_EVIDENCE_CLAIM"
+    ],
+    "stage": "rules"
+  },
   "examples/artifact/invalid/01-missing-evidence.json": {
     "codes": [
       "/#required"

@@ -1,0 +1,27 @@
+{
+  "artifact_id": "11-rule-physical-or-certified-claim",
+  "artifact_version": "1.0.0",
+  "contract_versions": {
+    "scenario_record": "1.0.0"
+  },
+  "evidence": "SIMULATION_ONLY",
+  "files": [],
+  "limitations": [
+    "Hardware-validated and safety certified on a physical robot."
+  ],
+  "manifest_version": "1.0.0",
+  "producer": {
+    "name": "example-producer",
+    "version": "0.0.0"
+  },
+  "records": [
+    {
+      "media_type": "application/json",
+      "record_id": "rec-community-001",
+      "record_version": "1.0.0",
+      "relative_path": "records/scenario-001.json",
+      "sha256": "f5d8dbb50ce42c48cf13235fe69654d96e9ab68d7bcd7dddde0653c1f5a7b014",
+      "size_bytes": 1097
+    }
+  ]
+}
