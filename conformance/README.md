@@ -14,7 +14,7 @@ python -m unittest discover -s conformance/tests -t .
 python -m conformance
 ```
 
-`python -m conformance` prints the conformance report as JSON and exits 0 only if every fixture behaves as expected. Add `--out FILE` to also write it to a file. `make conformance` runs the same three steps.
+`python -m conformance` prints the conformance report as JSON and exits 0 only if every fixture behaves as expected. Add `--out FILE` to also write it to a file. `make conformance` runs the last two steps; it does not install the packages, so run the `pip install` step first (preferably in a virtual environment).
 
 Only the JSON Schema checks need a package (`jsonschema`, pinned together with its dependencies in `conformance/requirements.txt`). Every contract rule is plain standard library. The suite is deterministic: no clock, no randomness, no network, sorted output.
 
