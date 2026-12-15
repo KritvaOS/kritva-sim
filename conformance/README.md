@@ -53,6 +53,8 @@ The report contract is this section; there is no JSON Schema for it yet (`report
 
 `scope` says: contracts only; the report does not establish simulator-backend correctness, physical-hardware equivalence, safety validation, producer authenticity or the acceptance of any task; a pass means the implemented checks passed for this fixture set and is not proof of exhaustive correctness. Artifact digests are integrity identifiers, not authenticity certificates. A passing report is not an acceptance decision.
 
+In CI the `conformance` workflow (`.github/workflows/conformance.yml`) runs on every pull request, every push to `main` and on manual dispatch, with no path filter, and keeps the report it writes with `--out` as the run's `conformance-report` artifact, also when the run fails. The artifact is kept for the repository's artifact retention period; it is a copy of the report, not a signed record.
+
 ## Adding a fixture
 
 Add the file or tree under `examples/`, run `python -m conformance`, check that the actual outcome is the one you intend, and add it to `conformance/expected.json`.

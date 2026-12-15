@@ -1,19 +1,11 @@
 name: conformance
 
+# Runs on every pull request and every push to main, with no path filter, so every head of main has its own
+# conformance run and a required check never stays pending on a pull request that touches no suite path.
 on:
   pull_request:
-    paths:
-      - "contract/**"
-      - "examples/**"
-      - "conformance/**"
-      - ".github/workflows/conformance.yml"
   push:
     branches: [main]
-    paths:
-      - "contract/**"
-      - "examples/**"
-      - "conformance/**"
-      - ".github/workflows/conformance.yml"
   workflow_dispatch:
 
 permissions:
@@ -35,4 +27,12 @@ jobs:
       - name: Unit tests
         run: python -m unittest discover -s conformance/tests -t .
       - name: Conformance report
-        run: python -m conformance
+        if: ${{ !cancelled() }}
+        run: python -m conformance --out conformance-report.json
+      - name: Keep the conformance report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: conformance-report
+          path: conformance-report.json
+          if-no-files-found: error
