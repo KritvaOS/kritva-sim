@@ -1,12 +1,22 @@
 """Strict JSON loading and the RFC 8785 canonical form for the value types a manifest can hold."""
 import codecs
 import json
+import math
+import re
 
 MAX_SAFE_INT = 2 ** 53 - 1
+# Deepest array/object nesting the loader accepts (RFC 8259 section 9 lets a parser limit it). Far above any
+# manifest or record, and low enough that the schema check and canonicalize never reach the recursion limit.
+MAX_DEPTH = 64
+
+_STRING = re.compile(r'"(?:[^"\\]|\\.)*"', re.DOTALL)
+_BRACKET = re.compile(r"[\[\]{}]")
+_SURROGATE = re.compile("[\ud800-\udfff]")
 
 
 class StrictJsonError(ValueError):
-    """Carries a stable machine code: duplicate-key, non-finite, byte-order-mark, not-utf8, invalid-json."""
+    """Carries a stable machine code: duplicate-key, non-finite, byte-order-mark, not-utf8, invalid-json,
+    lone-surrogate."""
 
     def __init__(self, message, code="invalid-json"):
         super().__init__(message)
@@ -26,18 +36,57 @@ def _reject_constant(name):
     raise StrictJsonError("non-finite number: %s" % name, "non-finite")
 
 
+def _finite_float(text):
+    value = float(text)
+    if not math.isfinite(value):
+        raise StrictJsonError("number outside binary64: %s" % text[:32], "non-finite")
+    return value
+
+
+def _too_deep(text):
+    depth = 0
+    for match in _BRACKET.finditer(_STRING.sub('""', text)):
+        depth += 1 if match.group() in "[{" else -1
+        if depth > MAX_DEPTH:
+            return True
+    return False
+
+
+def _reject_lone_surrogates(value):
+    """RFC 8785 needs I-JSON: a \\uD800-\\uDFFF escape that is not part of a pair is not a character."""
+    stack = [value]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, dict):
+            stack.extend(item)
+            stack.extend(item.values())
+        elif isinstance(item, list):
+            stack.extend(item)
+        elif isinstance(item, str) and _SURROGATE.search(item):
+            raise StrictJsonError("lone UTF-16 surrogate in a string", "lone-surrogate")
+
+
 def loads_strict(raw):
-    """Parse UTF-8 JSON bytes. Rejects a byte order mark, bad UTF-8, duplicate keys, NaN and infinities."""
+    """Parse UTF-8 JSON bytes. Rejects a byte order mark, bad UTF-8, duplicate keys, NaN, infinities and numbers
+    that overflow binary64, nesting deeper than MAX_DEPTH, integers too long to convert, and lone surrogates.
+    Raises only StrictJsonError."""
     if raw.startswith(codecs.BOM_UTF8):
         raise StrictJsonError("byte order mark", "byte-order-mark")
     try:
         text = raw.decode("utf-8")
     except UnicodeDecodeError as exc:
         raise StrictJsonError("not UTF-8: %s" % exc, "not-utf8")
+    if _too_deep(text):
+        raise StrictJsonError("nesting deeper than %d" % MAX_DEPTH)
     try:
-        return json.loads(text, object_pairs_hook=_no_duplicates, parse_constant=_reject_constant)
-    except json.JSONDecodeError as exc:
-        raise StrictJsonError("invalid JSON: %s" % exc)
+        value = json.loads(text, object_pairs_hook=_no_duplicates, parse_constant=_reject_constant,
+                           parse_float=_finite_float)
+    except StrictJsonError:
+        raise
+    except (ValueError, RecursionError) as exc:  # JSONDecodeError, or an integer too long to convert
+        raise StrictJsonError("invalid JSON: %s" % str(exc)[:200])
+    _reject_lone_surrogates(value)
+    return value
 
 
 def load_strict(path):
@@ -48,7 +97,7 @@ def load_strict(path):
 def canonicalize(value):
     """RFC 8785 bytes for objects, arrays, strings, integers, booleans and null.
 
-    Floats are rejected: a manifest contains none, and a full number serializer is not needed here.
+    Non-integral floats are rejected: a manifest contains none, and a full number serializer is not needed here.
     Object members are ordered by UTF-16 code units of the key, as the RFC requires.
     """
     return _canon(value).encode("utf-8")
@@ -66,6 +115,10 @@ def _canon(value):
             raise ValueError("integer outside the exactly representable range")
         return str(value)
     if isinstance(value, float):
+        # JSON has one number type and JSON Schema counts 76.0 as an integer, so a schema-valid manifest can hold
+        # one. RFC 8785 writes an integral value in the safe range as plain digits, exactly like the integer.
+        if value.is_integer() and abs(value) <= MAX_SAFE_INT:
+            return str(int(value))
         raise ValueError("floats are not supported by this canonicalizer")
     if isinstance(value, str):
         return json.dumps(value, ensure_ascii=False)
