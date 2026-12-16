@@ -96,7 +96,7 @@ class NeverRaiseTests(_Trees):
             self.assertTrue(name in rows, "missing " + name)
             self.assertEqual(rows[name]["actual"], {"stage": "parse", "codes": [code]}, name)
             self.assertTrue(rows[name]["pass"], name)
-        self.assertEqual(report["summary"], {"passed": 85, "failed": 0})
+        self.assertEqual(report["summary"], {"passed": 86, "failed": 0})
 
 
 _TOKENS = (b'"\\ud800"', b'"\\udfff"', b'1e400', b'-1e400', b'NaN', b'Infinity', b'9' * 4400, b'[' * 3000,

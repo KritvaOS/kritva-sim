@@ -1,8 +1,9 @@
-"""Rules of the artifact interface contract (KOS-SIM-003, sections 4, 5 and 11) that JSON Schema cannot
+"""Rules of the artifact interface contract (KOS-SIM-003, sections 4, 5, 9 and 11) that JSON Schema cannot
 express. Operates on an artifact tree on disk."""
 import hashlib
 import os
 import posixpath
+import re
 import stat
 
 from . import record_rules
@@ -47,6 +48,39 @@ def read_regular(root, rel):
     finally:
         if fd is not None:
             os.close(fd)
+
+
+# Contract section 9: no field may present the artifact as physical, hardware-validated, certified or safety
+# evidence; the rule bans claims, not words. This is a lexical check of the manifest's free-text fields: a claim
+# term counts unless a negation comes before it in the same clause. It cannot judge meaning.
+_EDGE_BEFORE, _EDGE_AFTER, _SEP = r"(?<![A-Za-z0-9])", r"(?![A-Za-z0-9])", r"[-_ ]?"
+_CLAIM = re.compile(_EDGE_BEFORE + r"(certif[a-z]*"
+                    r"|hardware" + _SEP + r"(validat[a-z]*|verified|tested)"
+                    r"|physical(ly)?" + _SEP + r"(validat[a-z]*|verified|tested|evidence)"
+                    r"|safety" + _SEP + r"(validat[a-z]*|verified|tested|evidence|approved|rated))" + _EDGE_AFTER,
+                    re.IGNORECASE)
+_NEGATION = re.compile(_EDGE_BEFORE + r"(no|not|never|without|nor|neither|non|[a-z]+n't)" + _EDGE_AFTER, re.IGNORECASE)
+_CLAUSE = re.compile(r"[.;:,!?()]|\bbut\b", re.IGNORECASE)
+
+
+def _text_fields(manifest):
+    yield manifest["artifact_id"]
+    yield manifest["producer"]["name"]
+    yield manifest["producer"]["version"]
+    for entry in manifest["records"]:
+        yield entry["record_id"]
+    for entry in manifest["files"]:
+        yield entry["role"]
+    yield from manifest.get("limitations", [])
+
+
+def presents_as_physical_or_certified(text):
+    """True when a clause of text makes a section 9 claim that no earlier negation in that clause takes back."""
+    for clause in _CLAUSE.split(text):
+        claim = _CLAIM.search(clause)
+        if claim and not _NEGATION.search(clause, 0, claim.start()):
+            return True
+    return False
 
 
 def artifact_digest(manifest):
@@ -94,6 +128,8 @@ def check_artifact(root, manifest_validator, record_validator):
     if failing_errors(manifest_validator, manifest):
         return ["A_MANIFEST_SCHEMA"], info
     info["artifact_digest"] = artifact_digest(manifest)
+    if any(presents_as_physical_or_certified(text) for text in _text_fields(manifest)):
+        codes.add("A_EVIDENCE_CLAIM")
 
     regular, other = _walk(root)
     if other:
