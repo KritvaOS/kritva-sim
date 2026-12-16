@@ -1,4 +1,4 @@
-"""Strict JSON loading and the RFC 8785 canonical form for the value types a manifest can hold."""
+"""Strict JSON loading and the RFC 8785 canonical form for the subset of values a manifest can hold."""
 import codecs
 import json
 import math
@@ -95,10 +95,14 @@ def load_strict(path):
 
 
 def canonicalize(value):
-    """RFC 8785 bytes for objects, arrays, strings, integers, booleans and null.
+    """RFC 8785 bytes for a subset of JSON values; conformance/README.md ("Canonical form") states the subset.
 
-    Non-integral floats are rejected: a manifest contains none, and a full number serializer is not needed here.
-    Object members are ordered by UTF-16 code units of the key, as the RFC requires.
+    Inside the subset the output equals full RFC 8785: objects (members ordered by the UTF-16 code units of the
+    name, section 3.2.3), arrays, strings (section 3.2.2.2 escapes), true, false, null, integers with magnitude
+    at most 2**53 - 1, and integral floats in that range (written as their digits, -0.0 as 0), with no whitespace.
+    Outside it, ValueError is raised instead of writing bytes: non-integral numbers and numbers beyond that range
+    need the section 3.2.2.3 number serializer, which is not implemented because a manifest holds no such number.
+    Lone surrogates are refused earlier, by loads_strict (I-JSON).
     """
     return _canon(value).encode("utf-8")
 
