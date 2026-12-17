@@ -160,8 +160,11 @@ def check_artifact(root, manifest_validator, record_validator):
         except UnsafePath:
             codes.add("A_NON_REGULAR_ENTRY")
             continue
-        except OSError:
+        except FileNotFoundError:
             codes.add("A_MISSING_FILE")
+            continue
+        except OSError:  # it exists but cannot be read (permission, I/O): not a gap in the inventory
+            codes.add("A_FILE_UNREADABLE")
             continue
         if hashlib.sha256(data).hexdigest() != entry["sha256"]:
             codes.add("A_SHA256_MISMATCH")
@@ -174,7 +177,7 @@ def check_artifact(root, manifest_validator, record_validator):
         try:
             record = loads_strict(read_regular(root, path))
         except (UnsafePath, OSError):
-            continue  # already reported as A_NON_REGULAR_ENTRY or A_MISSING_FILE
+            continue  # already reported as A_NON_REGULAR_ENTRY, A_MISSING_FILE or A_FILE_UNREADABLE
         except StrictJsonError:
             codes.add("A_RECORD_UNREADABLE")
             continue
