@@ -129,7 +129,7 @@ Four things stay apart. Execution is what this repository reports in `status.jso
 |---|---|---|---|---|
 | Conformance unit tests | `python3 -m unittest discover -s conformance/tests -t .` | check | yes (`conformance` workflow) | all tests pass |
 | Conformance report | `python3 -m conformance` | check | yes (`conformance` workflow) | exit 0, `summary.failed` is 0 |
-| Progress view matches snapshot | `python3 scripts/progress_report.py --check` | check | yes (`progress-check` workflow) | PASS |
+| Progress view matches snapshot, snapshot at most 60 days old | `python3 scripts/progress_report.py --check` | check | yes (`progress-check` workflow) | PASS |
 | README structure | `check_readme.py` from kritva-standard (`common/tools/readme/`) | check | no | PASS |
 
 CI workflows:
