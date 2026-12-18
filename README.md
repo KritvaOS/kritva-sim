@@ -66,6 +66,9 @@ Those assets keep their owners; the inventory ([planning/KOS-SIM-001/INVENTORY.m
 | [planning/](planning/) | Task register and per-task evidence records | MIXED: `TASKS.md` AUTHORITATIVE; `KOS-SIM-*/` EVIDENCE | `TASKS.md` yes; evidence append only |
 | [status/](status/) | Program status report and derived snapshot | MIXED: `status.json` INPUT; `program_snapshot.json` SNAPSHOT; `STATUS.md` GENERATED | `status.json` yes; the others no |
 | [scripts/progress_report.py](scripts/progress_report.py) | Renders or checks `status/STATUS.md` from the snapshot | Tool | yes |
+| [scripts/check_readme.py](scripts/check_readme.py), [scripts/security/](scripts/security/) | README checker and commit-message checker, copied from the other Kritva repositories | Tool | yes |
+| [tests/](tests/) | Unit tests for the README and commit-message checkers | Tool | yes |
+| [SECURITY.md](SECURITY.md) | Security policy and reporting route (section 13) | AUTHORITATIVE | yes |
 | [Makefile](Makefile) | `conformance` target | Tool | yes |
 | [.github/workflows/](.github/workflows/) | CI workflows (section 11) | Tool | yes |
 
@@ -129,27 +132,32 @@ Four things stay apart. Execution is what this repository reports in `status.jso
 |---|---|---|---|---|
 | Conformance unit tests | `python3 -m unittest discover -s conformance/tests -t .` | check | yes (`conformance` workflow) | all tests pass |
 | Conformance report | `python3 -m conformance` | check | yes (`conformance` workflow) | exit 0, `summary.failed` is 0 |
-| Progress view matches snapshot, snapshot at most 60 days old | `python3 scripts/progress_report.py --check` | check | yes (`progress-check` workflow) | PASS |
-| README structure | `check_readme.py` from kritva-standard (`common/tools/readme/`) | check | no | PASS |
+| Progress view matches snapshot | `python3 scripts/progress_report.py --check` | check | yes (`progress-check` workflow) | PASS |
+| README structure | `python3 scripts/check_readme.py README.md` | check | yes (`readme-check` workflow) | PASS |
+| README checker unit tests | `python3 -m unittest discover -s tests/readme_check -v` | check | yes (`readme-check` workflow) | all tests pass |
+| Commit-message checker unit tests | `python3 -m unittest discover -s tests/commit_message_check -v` | check | yes (`commit-message-check` workflow) | all tests pass |
 
 CI workflows:
 
 - `conformance` ([.github/workflows/conformance.yml](.github/workflows/conformance.yml)): on pull requests and pushes to `main` that touch `contract/`, `examples/`, `conformance/` or the workflow file, and on manual dispatch. It installs `conformance/requirements.txt`, then runs the unit tests and `python -m conformance`.
 - `progress-check` ([.github/workflows/progress-check.yml](.github/workflows/progress-check.yml)): on every pull request and push to `main`. It runs `python3 scripts/progress_report.py --check`.
+- `secret-scan` ([.github/workflows/secret-scan.yml](.github/workflows/secret-scan.yml)): on every pull request, push to `main` and manual dispatch. It downloads a pinned gitleaks release, verifies it against the release checksums and scans the full git history; any finding fails the job.
+- `commit-message-check` ([.github/workflows/commit-message-check.yml](.github/workflows/commit-message-check.yml)): on every pull request. It tests the checker, then rejects any commit in the pull request whose message carries an AI session trailer or session link.
+- `readme-check` ([.github/workflows/readme-check.yml](.github/workflows/readme-check.yml)): on every pull request and push to `main`. It tests the checker, then runs `python3 scripts/check_readme.py README.md`.
 
 All checks are software and simulation only (DEP-004). A passing report means the implemented checks passed for this fixture set; it is not an acceptance decision.
 
 ## 12. Git Workflow and Review
 
-Changes reach `main` through pull requests. No commit or pull request convention is written down or enforced in this repository: there is no commit-message checker, pull request template or contribution guide. Past pull requests use Conventional Commits style subjects such as `docs(sim): ...`; that is observed practice, not an enforced rule. The Kritva commit standard has not been formally adopted for this repository (see PD-019 in kritva-program). Which checks are required before merge is a repository setting and is not recorded here.
+Changes reach `main` through pull requests. The `commit-message-check` workflow rejects commit messages that carry an AI session trailer or session link; no other commit or pull request convention is written down or enforced in this repository: there is no pull request template or contribution guide. Past pull requests use Conventional Commits style subjects such as `docs(sim): ...`; that is observed practice, not an enforced rule. The Kritva commit standard has not been formally adopted for this repository (see PD-019 in kritva-program). Which checks are required before merge is a repository setting and is not recorded here.
 
 ## 13. Safety and Security
 
 All work here is software and simulation only. Nothing in this repository is physical or safety validation (DEP-004): software tests, contracts and simulation evidence do not prove physical safety.
 
-Vulnerability reporting route: Not yet defined (there is no `SECURITY.md`); the project owner will define it. Do not post details of an unfixed vulnerability in a public issue or pull request.
+Vulnerability reporting route: see [SECURITY.md](SECURITY.md). GitHub private vulnerability reporting is not enabled for this repository yet; until it is, SECURITY.md asks reporters to request a private contact without sending details. Do not post details of an unfixed vulnerability in a public issue or pull request.
 
-Secrets: the suite and the workflows need no credentials. Never commit tokens, keys or other secrets.
+Secrets: the suite and the workflows need no credentials. Never commit tokens, keys or other secrets. The `secret-scan` workflow (section 11) scans the full git history for them.
 
 ## 14. Release and Versioning
 
