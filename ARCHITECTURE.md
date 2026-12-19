@@ -24,7 +24,7 @@ SIM owns the cross-workstream portable contracts and their conformance. It does 
 
 ## Documents
 
-- [Task register](planning/TASKS.md): KOS-SIM-001 to KOS-SIM-004, all PROPOSED.
+- [Task register](planning/TASKS.md): KOS-SIM-001 to KOS-SIM-004, all accepted by the owner and credited by kritva-program (approvals A912 to A915).
 - [KOS-SIM-001 inventory](planning/KOS-SIM-001/INVENTORY.md): evidence of the existing simulation assets, pinned to immutable commits.
 
-KOS-SIM-001 is not accepted. The planning estimate in the task register is not a baseline weight.
+KOS-SIM-001 to KOS-SIM-004 are accepted (owner acceptance 2026-12-08 and 2026-12-09). Weights are those of the program baseline; the planning estimate in the task register is not a baseline weight.

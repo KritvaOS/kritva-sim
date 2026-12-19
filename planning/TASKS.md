@@ -2,7 +2,7 @@
 
 **Repository:** `KritvaOS/kritva-sim`  
 **Workstream:** `SIM`  
-**Planning status:** PROPOSED; not a frozen program baseline  
+**Planning status:** KOS-SIM-001 to KOS-SIM-004 are in the frozen program baseline (v20) and accepted by the owner; kritva-program credits them (approvals A912 to A915)  
 **Initial allocation:** V2-M2  
 **Scope:** Simulation artifact contracts and conformance only. This register does not select or implement a simulation backend.
 
