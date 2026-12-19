@@ -76,7 +76,7 @@ Those assets keep their owners; the inventory ([planning/KOS-SIM-001/INVENTORY.m
 
 | Tool | Purpose | Version | Check |
 |---|---|---|---|
-| Python | Conformance suite and status script | 3.10 or later (CI uses 3.12) | `python3 --version` |
+| Python | Conformance suite and status script | 3.11 or later (the pinned rpds-py needs 3.11; CI uses 3.12.16) | `python3 --version` |
 | jsonschema and its dependencies | JSON Schema checks in the suite | pinned in [conformance/requirements.txt](conformance/requirements.txt) | `python3 -m unittest discover -s conformance/tests -t .` |
 | make | Optional shortcut for the suite | any | `make conformance` |
 
