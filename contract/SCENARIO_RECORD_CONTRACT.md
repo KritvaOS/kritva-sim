@@ -112,4 +112,4 @@ Where this table relies on the inventory rather than on the Motion source, it in
 
 ## 11. Out of scope
 
-No simulator, backend, physics engine or SDK adapter; no validator or fixtures runner (KOS-SIM-004); no baseline or weights (KOS-SIM-003 is not approved); no SW-DEMO mapping; no physical validation or safety claim.
+No simulator, backend, physics engine or SDK adapter; no validator or fixtures runner (KOS-SIM-004); no baseline or weights (KOS-SIM-003 was not yet approved when this contract was written; it was later accepted, kritva-program approval A914, with its own [artifact interface contract](ARTIFACT_INTERFACE_CONTRACT.md)); no SW-DEMO mapping; no physical validation or safety claim.
