@@ -1,14 +1,12 @@
 {
   "baseline_tasks": {
-    "accepted_tasks": 0,
+    "accepted_tasks": 4,
     "baseline_tasks": 4,
     "rows": 0
   },
-  "evidence_notes": [
-    "KOS-SIM-001, KOS-SIM-002, KOS-SIM-003, KOS-SIM-004, KOS-SKILL-001, KOS-SKILL-M0-001, KOS-STUDIO-001, PROPOSED-NEW-COMMUNITY-018-01, PROPOSED-NEW-COMMUNITY-018-02: no current report from the owning workstream"
-  ],
+  "evidence_notes": [],
   "execution": {
-    "complete": 0,
+    "complete": 4,
     "tasks": 4
   },
   "foundation": {
@@ -19,7 +17,7 @@
   },
   "milestones": {
     "M2": {
-      "accepted": 0,
+      "accepted": 18,
       "baseline": 18,
       "point": 0,
       "rows": 0
@@ -28,7 +26,9 @@
   "program": {
     "baseline_approved": true,
     "baseline_version": 20,
-    "generated_at": "2026-12-09T03:08:56Z",
+    "generated_at": "2026-12-19T07:01:45Z",
+    "release_evaluated_at": "2026-12-19T07:01:45Z",
+    "release_scope": "program",
     "release_state": "NOT_READY",
     "view": "https://github.com/KritvaOS/kritva-program/blob/main/v2/tracking/STATUS_VIEW.md"
   },
@@ -37,8 +37,8 @@
   "schema_version": 2,
   "tasks": [
     {
-      "accepted": false,
-      "execution": "NOT_REPORTED",
+      "accepted": true,
+      "execution": "COMPLETE",
       "id": "KOS-SIM-001",
       "kind": "baselined",
       "milestone": "M2",
@@ -46,8 +46,8 @@
       "weight": 3
     },
     {
-      "accepted": false,
-      "execution": "NOT_REPORTED",
+      "accepted": true,
+      "execution": "COMPLETE",
       "id": "KOS-SIM-002",
       "kind": "baselined",
       "milestone": "M2",
@@ -55,8 +55,8 @@
       "weight": 5
     },
     {
-      "accepted": false,
-      "execution": "NOT_REPORTED",
+      "accepted": true,
+      "execution": "COMPLETE",
       "id": "KOS-SIM-003",
       "kind": "baselined",
       "milestone": "M2",
@@ -64,8 +64,8 @@
       "weight": 5
     },
     {
-      "accepted": false,
-      "execution": "NOT_REPORTED",
+      "accepted": true,
+      "execution": "COMPLETE",
       "id": "KOS-SIM-004",
       "kind": "baselined",
       "milestone": "M2",
