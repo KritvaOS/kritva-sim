@@ -1,6 +1,6 @@
 # SIM scenario and replay record contract (version 1.0.x, DRAFT)
 
-**Task:** KOS-SIM-002 (ACCEPTED by the Owner on 2026-12-08; see planning/KOS-SIM-002/EVIDENCE.md). **Decision basis:** D-206 (SIM owns the artifact interface and one portable scenario and replay record that reuses Motion input-journal semantics; no simulator is built first). **Evidence:** every record is simulation only. This contract is documentation and a JSON Schema. It contains no simulator, no runtime code, no validator (executable checks belong to KOS-SIM-004, which is not approved) and no claim about physical behaviour.
+**Task:** KOS-SIM-002 (ACCEPTED by the Owner on 2026-12-08; see planning/KOS-SIM-002/EVIDENCE.md). **Decision basis:** D-206 (SIM owns the artifact interface and one portable scenario and replay record that reuses Motion input-journal semantics; no simulator is built first). **Evidence:** every record is simulation only. This contract is documentation and a JSON Schema. It contains no simulator, no runtime code, no validator (executable checks belong to KOS-SIM-004, which was not yet approved when this contract was written; it was later accepted, kritva-program approval A915) and no claim about physical behaviour.
 
 Machine-readable form: `scenario-record.schema.json` (JSON Schema 2020-12). Examples: `../examples/valid/`, `../examples/invalid/` (rejected by the schema) and `../examples/invalid-rule/` (accepted by the schema, rejected by the rules in section 8).
 
@@ -81,7 +81,7 @@ Test cases: `0` -> `"0"`; `-0.0` -> `"0"`; `1.5` -> `"1500000"`; `0.1` -> `"1000
 
 ## 8. Rules the schema cannot express
 
-A conforming consumer must also check, and the `invalid-rule` examples show each: input `sequence` and output `sequence` are 1..n without gaps; `at` is non-decreasing within each list; `id`s are unique within their list; every `caused_by` id names an input; `stream_id`s are unique; no duplicate JSON keys; a `NONE` seed stream carries no seed. Executable checks for these belong to KOS-SIM-004, which is not approved.
+A conforming consumer must also check, and the `invalid-rule` examples show each: input `sequence` and output `sequence` are 1..n without gaps; `at` is non-decreasing within each list; `id`s are unique within their list; every `caused_by` id names an input; `stream_id`s are unique; no duplicate JSON keys; a `NONE` seed stream carries no seed. Executable checks for these belong to KOS-SIM-004 (not yet approved when this contract was written; later accepted, kritva-program approval A915).
 
 ## 9. Compatibility
 
@@ -112,4 +112,4 @@ Where this table relies on the inventory rather than on the Motion source, it in
 
 ## 11. Out of scope
 
-No simulator, backend, physics engine or SDK adapter; no validator or fixtures runner (KOS-SIM-004); no baseline or weights (KOS-SIM-003 is not approved); no SW-DEMO mapping; no physical validation or safety claim.
+No simulator, backend, physics engine or SDK adapter; no validator or fixtures runner (KOS-SIM-004); no baseline or weights (KOS-SIM-003 was not yet approved when this contract was written; it was later accepted, kritva-program approval A914, with its own [artifact interface contract](ARTIFACT_INTERFACE_CONTRACT.md)); no SW-DEMO mapping; no physical validation or safety claim.
