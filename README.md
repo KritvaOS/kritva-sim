@@ -155,7 +155,7 @@ Changes reach `main` through pull requests. The `commit-message-check` workflow 
 
 All work here is software and simulation only. Nothing in this repository is physical or safety validation (DEP-004): software tests, contracts and simulation evidence do not prove physical safety.
 
-Vulnerability reporting route: see [SECURITY.md](SECURITY.md). GitHub private vulnerability reporting is not enabled for this repository yet; until it is, SECURITY.md asks reporters to request a private contact without sending details. Do not post details of an unfixed vulnerability in a public issue or pull request.
+Vulnerability reporting route: see [SECURITY.md](SECURITY.md). GitHub private vulnerability reporting is enabled for this repository (checked 22 December 2026) and is the first route; an end-to-end submission has not been tested. SECURITY.md gives the fallback for reporters who cannot use it. Do not post details of an unfixed vulnerability in a public issue or pull request.
 
 Secrets: the suite and the workflows need no credentials. Never commit tokens, keys or other secrets. The `secret-scan` workflow (section 11) scans the full git history for them.
 
