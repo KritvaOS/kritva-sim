@@ -13,7 +13,7 @@ Please do not put details of an unpatched vulnerability in a public issue, pull 
 
 ## 3. Reporting
 
-Reporting route: GitHub private vulnerability reporting is not enabled for this repository (checked 18 December 2026). When the Security tab shows "Report a vulnerability", use it; it is then the first route. Until then, contact the Security Owner directly through your existing Kritva channel, say only that you have a security report, and ask for a private place to share the details; do not put details in the first message. If you have no Kritva channel, open an issue in this repository that says only that you have a security report and asks for a private contact; put no details in it.
+Reporting route: GitHub private vulnerability reporting is enabled for this repository (checked 22 December 2026). Use it first: the Security tab, "Report a vulnerability". An end-to-end submission through it has not been tested. If that route is not available to you, contact the Security Owner directly through your existing Kritva channel, say only that you have a security report, and ask for a private place to share the details; do not put details in the first message. If you have no Kritva channel, open an issue in this repository that says only that you have a security report and asks for a private contact; put no details in it.
 
 Include the affected file or commit, a description, steps to reproduce, observed and expected behaviour, the potential impact and any mitigation you know of. Leave out personal, customer, credential or production data.
 
