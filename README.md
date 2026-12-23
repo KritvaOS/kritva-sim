@@ -31,6 +31,8 @@ The first registered scope is V2-M2 contract foundation:
 
 Out of scope (see [ARCHITECTURE.md](ARCHITECTURE.md) and [planning/TASKS.md](planning/TASKS.md)): selecting or implementing a simulator backend or physics engine, reimplementing the Motion S1 simulator, Sense generation or Community mock transport, SDK adapter implementation, SW-DEMO-07 mapping or readiness claims, and physical robot, actuator or safety validation.
 
+Record exporter (Owner decision of 2026-12-22, audit finding KCI-SIM-07): "Keep Sim responsible for contracts/conformance and Community for the exporter." kritva-sim holds the contracts and the conformance suite only. The scenario record exporter that the simulated slice needs belongs to [kritvaos-community](https://github.com/KritvaOS/kritvaos-community); the records it produces must satisfy the contracts under [contract/](contract/) and the rules the conformance suite checks. kritva-sim adds no runtime code for it. No exporter exists yet; how its records are run through the suite (today the suite checks the fixtures in this repository) is not defined yet. This records ownership only.
+
 ## 2. Position in the KritvaOS Ecosystem
 
 Kritva Sim is the SIM workstream's repository. It defines contracts that simulation producers and consumers in other repositories can share. The work inventories and reuses, rather than replaces:
@@ -108,6 +110,7 @@ make conformance
 | kritva-program | upstream | governance (decisions, baseline, status snapshot) | [status/README.md](status/README.md) | ESTABLISHED |
 | jsonschema and its dependencies | upstream | test tooling | [conformance/requirements.txt](conformance/requirements.txt) | ESTABLISHED (pinned) |
 | kritva-sdk adapter (KOS-SDK-006) and later consumers | downstream | runtime consumer of the contracts | [planning/TASKS.md](planning/TASKS.md) | PLANNED |
+| kritvaos-community (scenario record exporter for the simulated slice) | downstream | producer of scenario records under the contracts; owned by Community (Owner decision 2026-12-22) | [contract/SCENARIO_RECORD_CONTRACT.md](contract/SCENARIO_RECORD_CONTRACT.md) | PLANNED (ownership recorded; no exporter exists) |
 
 ## 8. Roadmap
 
@@ -172,7 +175,7 @@ The project owner owns this repository and decides acceptance in kritva-program.
 - [kritva-program](https://github.com/KritvaOS/kritva-program): decisions (D-206, D-208), baseline and program status.
 - [kritva-motion](https://github.com/KritvaOS/kritva-motion): Motion S1 simulator and input journal.
 - [kritva-sense](https://github.com/KritvaOS/kritva-sense): Sense data generation and frame-graph validation.
-- [kritvaos-community](https://github.com/KritvaOS/kritvaos-community): simulated transport and mock hardware.
+- [kritvaos-community](https://github.com/KritvaOS/kritvaos-community): simulated transport and mock hardware; owner of the scenario record exporter for the simulated slice (section 1).
 - [kritva-sdk](https://github.com/KritvaOS/kritva-sdk): planned downstream SDK adapter.
 - [kritva-standard](https://github.com/KritvaOS/kritva-standard): README standard and its checker.
 
