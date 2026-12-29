@@ -4,7 +4,33 @@ name: conformance
 # conformance run and a required check never stays pending on a pull request that touches no suite path.
 on:
   pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - '**/*.rst'
+      - '**/*.adoc'
+      - '**/*.txt'
+      - 'README*'
+      - 'docs/**'
+      - 'doc/**'
+      - 'documentation/**'
+      - 'architecture/**'
+      - 'planning/**'
+      - 'audit/**'
+      - 'status/**'
   push:
+    paths-ignore:
+      - '**/*.md'
+      - '**/*.rst'
+      - '**/*.adoc'
+      - '**/*.txt'
+      - 'README*'
+      - 'docs/**'
+      - 'doc/**'
+      - 'documentation/**'
+      - 'architecture/**'
+      - 'planning/**'
+      - 'audit/**'
+      - 'status/**'
     branches: [main]
   workflow_dispatch:
 
